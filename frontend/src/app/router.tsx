@@ -134,6 +134,33 @@ const myOrdersRoute = createRoute({
   ),
 });
 
+const AdminProductsPage = lazyRouteComponent(
+  () => import('../pages/admin-products/page/admin-products-page'),
+  'AdminProductsPage',
+);
+
+const adminProductsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/products',
+  beforeLoad: () => {
+    requireSession();
+    return { isAdmin: useAuthStore.getState().session?.user.role === 'ADMIN' };
+  },
+  component: function AdminProductsRoute() {
+    const { isAdmin } = adminProductsRoute.useRouteContext();
+    if (isAdmin) return <AdminProductsPage />;
+
+    return (
+      <main className={pageClass}>
+        <h1 className={pageTitleClass}>Giriş icazəniz yoxdur</h1>
+        <Link to="/" className={textLinkClass}>
+          Kataloqa qayıt
+        </Link>
+      </main>
+    );
+  },
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     catalogRoute,
@@ -143,6 +170,7 @@ export const router = createRouter({
     cartRoute,
     checkoutRoute,
     myOrdersRoute,
+    adminProductsRoute,
   ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),

@@ -13,7 +13,8 @@ useAuthStore.subscribe((current, previous) => {
       ({ routeId }) =>
         routeId === '/cart' ||
         routeId === '/checkout' ||
-        routeId === '/orders/my',
+        routeId === '/orders/my' ||
+        routeId === '/admin/products',
     )
   ) {
     void router.invalidate();

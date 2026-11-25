@@ -5,6 +5,7 @@ interface PaginationProps {
   pageSize: number;
   total: number;
   disabled: boolean;
+  ariaLabel?: string;
   onPageChange: (page: number) => void;
 }
 
@@ -13,6 +14,7 @@ export function Pagination({
   pageSize,
   total,
   disabled,
+  ariaLabel = 'Kataloq səhifələri',
   onPageChange,
 }: PaginationProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -21,7 +23,7 @@ export function Pagination({
   return (
     <nav
       className="mt-6 flex flex-wrap items-center justify-center gap-3 tabular-nums"
-      aria-label="Kataloq səhifələri"
+      aria-label={ariaLabel}
     >
       <button
         className={buttonClass}

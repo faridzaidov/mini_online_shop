@@ -9,6 +9,7 @@ const headerLink =
 
 export function SiteHeader() {
   const userId = useAuthStore((state) => state.session?.user.id);
+  const isAdmin = useAuthStore((state) => state.session?.user.role === 'ADMIN');
   const clearSession = useAuthStore((state) => state.clearSession);
   const items = useCartItems(userId);
   const itemCount = items.reduce((count, item) => count + item.quantity, 0);
@@ -22,7 +23,7 @@ export function SiteHeader() {
           Mini mağaza
         </Link>
         <nav
-          className="flex items-center gap-4 text-sm font-semibold"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold"
           aria-label="Hesab"
         >
           <Link
@@ -39,6 +40,14 @@ export function SiteHeader() {
               <Link to="/orders/my" className={`${headerLink} hover:underline`}>
                 Sifarişlərim
               </Link>
+              {isAdmin && (
+                <Link
+                  to="/admin/products"
+                  className={`${headerLink} hover:underline`}
+                >
+                  Admin məhsulları
+                </Link>
+              )}
               <Button
                 onClick={clearSession}
                 className="focus-visible:outline-store-focus-light"
