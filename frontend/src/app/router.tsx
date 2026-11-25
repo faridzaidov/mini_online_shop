@@ -183,6 +183,15 @@ const adminProductsRoute = createRoute({
   ),
 });
 
+const adminOrdersRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'orders',
+  component: lazyRouteComponent(
+    () => import('../admin/pages/orders/page/admin-orders-page'),
+    'AdminOrdersPage',
+  ),
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     storeRoute.addChildren([
@@ -194,7 +203,11 @@ export const router = createRouter({
       checkoutRoute,
       myOrdersRoute,
     ]),
-    adminRoute.addChildren([adminIndexRoute, adminProductsRoute]),
+    adminRoute.addChildren([
+      adminIndexRoute,
+      adminProductsRoute,
+      adminOrdersRoute,
+    ]),
   ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),

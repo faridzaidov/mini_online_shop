@@ -26,6 +26,13 @@ export function AdminLayout() {
             >
               Məhsullar
             </Link>
+            <Link
+              to="/admin/orders"
+              className={adminLinkClass}
+              activeProps={{ className: 'underline underline-offset-4' }}
+            >
+              Sifarişlər
+            </Link>
             <Link to="/" className={adminLinkClass}>
               Mağazaya qayıt
             </Link>
