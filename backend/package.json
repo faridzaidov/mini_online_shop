@@ -4,14 +4,21 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx src/index.ts",
+    "postinstall": "npm run db:generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
     "express": "^5.0.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
+    "prisma": "^7.0.0",
     "tsx": "^4.0.0"
   }
 }

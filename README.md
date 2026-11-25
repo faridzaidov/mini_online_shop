@@ -28,6 +28,20 @@ curl -i http://127.0.0.1:3000/api/health
 
 Gözlənilən cavab HTTP `200` və `{"status":"ok"}`-dur.
 
+## Lokal PostgreSQL bazası
+
+PostgreSQL 13 və ya daha yeni versiyada lokal inkişaf bazası yaradın. `backend/.env.example` faylını `backend/.env` kimi kopyalayın və `DATABASE_URL` dəyərini lokal bazaya uyğun yeniləyin.
+
+Repo kökündən bu ardıcıllıqla işlədin:
+
+```sh
+npm run db:generate -w backend
+npm run db:migrate -w backend
+npm run db:seed -w backend
+```
+
+`db:generate` Prisma Client-i yaradır və `npm ci` zamanı avtomatik işləyir. `db:migrate` mövcud migrasiyaları tətbiq edir. `db:seed` nümunə məhsulları sabit identifikatorlarla əlavə edir və mövcud sətrləri qoruyur.
+
 ## Kod yoxlamaları
 
 | Komanda                     | Təyinatı                                             |

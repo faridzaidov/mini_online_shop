@@ -9,3 +9,4 @@ coverage/
 *.log
 .DS_Store
 .husky/_/
+/backend/generated/prisma/

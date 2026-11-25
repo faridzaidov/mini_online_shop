@@ -7,5 +7,5 @@
     "verbatimModuleSyntax": true,
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "prisma.config.ts", "prisma/seed.ts"]
 }
