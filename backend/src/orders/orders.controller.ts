@@ -1,6 +1,10 @@
 import type { Request, Response } from 'express';
 import type { AuthLocals } from '../auth/auth.middleware.js';
-import { createOrder, OrderProductError } from './orders.service.js';
+import {
+  createOrder,
+  listMyOrders,
+  OrderProductError,
+} from './orders.service.js';
 import { validateOrder } from './orders.validation.js';
 
 export async function postOrder(
@@ -26,4 +30,12 @@ export async function postOrder(
 
     throw error;
   }
+}
+
+export async function getMyOrders(
+  _request: Request,
+  response: Response<unknown, Required<AuthLocals>>,
+) {
+  const orders = await listMyOrders(response.locals.user.id);
+  response.json({ orders });
 }

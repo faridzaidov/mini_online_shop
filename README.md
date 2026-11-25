@@ -95,6 +95,10 @@ Uğurlu cavab `201` və `{ order }` obyektidir. `order` daxilində `id`, `userId
 
 Yanlış sorğu `400`, etibarsız və ya göndərilməmiş token `401`, mövcud olmayan məhsul `404`, çatışmayan stok isə `409` qaytarır. Məhsul xətaları cavabda `productId` sahəsini də ehtiva edir.
 
+`GET /api/orders/my` üçün `Authorization: Bearer <token>` başlığını göndərin. Endpoint daxil olmuş istifadəçinin sifarişlərini `200` və `{ "orders": [...] }` formatında qaytarır. Sifarişlər `createdAt` üzrə yenidən köhnəyə, tarix eyni olduqda isə `id` üzrə azalan sırada verilir.
+
+Hər sifarişdə `id`, `createdAt`, `status`, `totalPrice` və `items` sahələri var. Məhsul sətri `id`, `productId`, `productName`, `quantity` və `unitPrice` sahələrini qaytarır. Məhsul adı və vahid qiyməti sifariş anındakı dəyərlərdir. Məbləğlər `"49.90"` kimi iki onluq rəqəmli string-dir. Sifariş olmadıqda `{ "orders": [] }`, token olmadıqda və ya etibarsız olduqda `401` qaytarılır.
+
 ## Kod yoxlamaları
 
 | Komanda                     | Təyinatı                                             |

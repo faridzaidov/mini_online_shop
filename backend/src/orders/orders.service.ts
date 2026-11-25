@@ -2,6 +2,37 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { getPrisma } from '../shared/prisma.js';
 import type { OrderInput } from './orders.validation.js';
 
+const orderItemsQuery = {
+  orderBy: { productId: 'asc' },
+  select: {
+    id: true,
+    productId: true,
+    productName: true,
+    quantity: true,
+    unitPrice: true,
+  },
+} satisfies Prisma.Order$itemsArgs;
+
+type OrderAmounts = Pick<
+  Prisma.OrderGetPayload<{ include: { items: typeof orderItemsQuery } }>,
+  'totalPrice' | 'items'
+>;
+
+function serializeOrder<T extends OrderAmounts>({
+  totalPrice,
+  items,
+  ...order
+}: T) {
+  return {
+    ...order,
+    totalPrice: totalPrice.toFixed(2),
+    items: items.map((item) => ({
+      ...item,
+      unitPrice: item.unitPrice.toFixed(2),
+    })),
+  };
+}
+
 export class OrderProductError extends Error {
   constructor(
     public readonly status: 404 | 409,
@@ -61,29 +92,27 @@ export async function createOrder(
       const totalPrice = `${totalInCents / 100n}.${cents}`;
       const order = await transaction.order.create({
         data: { ...buyer, userId, totalPrice, items: { create: orderItems } },
-        include: {
-          items: {
-            orderBy: { productId: 'asc' },
-            select: {
-              id: true,
-              productId: true,
-              productName: true,
-              quantity: true,
-              unitPrice: true,
-            },
-          },
-        },
+        include: { items: orderItemsQuery },
       });
 
-      return {
-        ...order,
-        totalPrice: order.totalPrice.toFixed(2),
-        items: order.items.map((item) => ({
-          ...item,
-          unitPrice: item.unitPrice.toFixed(2),
-        })),
-      };
+      return serializeOrder(order);
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
   );
+}
+
+export async function listMyOrders(userId: string) {
+  const orders = await getPrisma().order.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: {
+      id: true,
+      createdAt: true,
+      status: true,
+      totalPrice: true,
+      items: orderItemsQuery,
+    },
+  });
+
+  return orders.map(serializeOrder);
 }
