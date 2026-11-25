@@ -1,0 +1,75 @@
+import { Link } from '@tanstack/react-router';
+import { useAuthStore } from '../../../shared/auth/auth-store';
+import { useCartItems, useCartStore } from '../../../shared/cart/cart-store';
+import {
+  formatPriceInCents,
+  productPriceToCents,
+} from '../../../shared/products/product-price';
+import {
+  pageClass,
+  pageTitleClass,
+  priceClass,
+  statusClass,
+  textLinkClass,
+} from '../../../shared/ui/ui-classes';
+import { CartLine } from '../components/cart-line';
+
+export function CartPage() {
+  const userId = useAuthStore((state) => state.session?.user.id);
+  const items = useCartItems(userId);
+  const setQuantity = useCartStore((state) => state.setQuantity);
+  const removeProduct = useCartStore((state) => state.removeProduct);
+
+  if (!userId) return null;
+
+  const lines = items.map((item) => ({
+    item,
+    subtotal: productPriceToCents(item.price) * BigInt(item.quantity),
+  }));
+  const total = lines.reduce((sum, line) => sum + line.subtotal, 0n);
+
+  return (
+    <main className={pageClass}>
+      <h1 className={pageTitleClass}>Səbət</h1>
+      {lines.length === 0 ? (
+        <div className={statusClass}>
+          <p>Səbət boşdur.</p>
+          <Link to="/" className={textLinkClass}>
+            Kataloqa keç
+          </Link>
+        </div>
+      ) : (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <ul className="grid gap-4" role="list">
+            {lines.map(({ item, subtotal }) => (
+              <li key={item.id}>
+                <CartLine
+                  item={item}
+                  subtotal={subtotal}
+                  onQuantityChange={(quantity) =>
+                    setQuantity(userId, item.id, quantity)
+                  }
+                  onRemove={() => removeProduct(userId, item.id)}
+                />
+              </li>
+            ))}
+          </ul>
+          <section
+            className="rounded-2xl border border-store-line bg-store-filters p-5"
+            aria-labelledby="cart-total"
+          >
+            <h2 id="cart-total" className="text-lg font-semibold">
+              Ümumi məbləğ
+            </h2>
+            <p
+              className={`${priceClass} mt-2 text-2xl wrap-anywhere`}
+              aria-live="polite"
+            >
+              {formatPriceInCents(total)}
+            </p>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}

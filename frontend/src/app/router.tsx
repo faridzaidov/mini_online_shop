@@ -4,9 +4,11 @@ import {
   createRouter,
   Link,
   Outlet,
+  redirect,
   stringifySearchWith,
 } from '@tanstack/react-router';
 import { useCallback } from 'react';
+import { CartPage } from '../pages/cart/page/cart-page';
 import {
   parseCatalogSearch,
   validateCatalogSearch,
@@ -16,6 +18,7 @@ import { CatalogPage } from '../pages/catalog/page/catalog-page';
 import { LoginPage } from '../pages/login/page/login-page';
 import { ProductDetailsPage } from '../pages/product-details/page/product-details-page';
 import { RegisterPage } from '../pages/register/page/register-page';
+import { useAuthStore } from '../shared/auth/auth-store';
 import {
   buttonClass,
   pageClass,
@@ -97,12 +100,23 @@ const registerRoute = createRoute({
   component: RegisterPage,
 });
 
+const cartRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/cart',
+  beforeLoad: () => {
+    if (!useAuthStore.getState().session)
+      throw redirect({ to: '/login', replace: true });
+  },
+  component: CartPage,
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     catalogRoute,
     productRoute,
     loginRoute,
     registerRoute,
+    cartRoute,
   ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),

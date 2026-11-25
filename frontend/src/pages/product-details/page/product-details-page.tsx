@@ -12,7 +12,7 @@ import {
   titleClass,
 } from '../../../shared/ui/ui-classes';
 import { fetchProduct } from '../api/product-details-api';
-import { QuantityPicker } from '../components/quantity-picker';
+import { AddToCart } from '../components/add-to-cart';
 
 export function ProductDetailsPage({ productId }: { productId: string }) {
   const productQuery = useQuery({
@@ -91,10 +91,7 @@ export function ProductDetailsPage({ productId }: { productId: string }) {
               ? 'Stokda yoxdur'
               : `Stokda ${product.stock} ədəd var`}
           </p>
-          <QuantityPicker key={product.id} stock={product.stock} />
-          <button className={buttonClass} type="button" disabled>
-            Səbətə əlavə et
-          </button>
+          <AddToCart key={product.id} product={product} />
         </div>
       </div>
     </main>

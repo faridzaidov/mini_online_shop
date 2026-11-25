@@ -1,38 +1,42 @@
-import { useState } from 'react';
-import { buttonClass } from '../../../shared/ui/ui-classes';
+import { Button } from './button';
 
-export function QuantityPicker({ stock }: { stock: number }) {
-  const [selected, setSelected] = useState(1);
-  const quantity = Math.min(selected, stock);
+interface QuantityPickerProps {
+  quantity: number;
+  stock: number;
+  onChange: (quantity: number) => void;
+}
 
+export function QuantityPicker({
+  quantity,
+  stock,
+  onChange,
+}: QuantityPickerProps) {
   return (
     <fieldset className="mb-4 min-w-0" disabled={stock === 0}>
       <legend className="mb-1.5 font-[650]">Miqdar</legend>
       <div className="flex items-center gap-2">
-        <button
-          className={`${buttonClass} min-w-11`}
-          type="button"
+        <Button
+          className="min-w-11"
           aria-label="Miqdarı azalt"
           disabled={quantity <= 1}
-          onClick={() => setSelected(quantity - 1)}
+          onClick={() => onChange(quantity - 1)}
         >
           −
-        </button>
+        </Button>
         <output
           className="min-w-11 text-center tabular-nums"
           aria-label="Seçilmiş miqdar"
         >
           {quantity}
         </output>
-        <button
-          className={`${buttonClass} min-w-11`}
-          type="button"
+        <Button
+          className="min-w-11"
           aria-label="Miqdarı artır"
           disabled={quantity >= stock}
-          onClick={() => setSelected(quantity + 1)}
+          onClick={() => onChange(quantity + 1)}
         >
           +
-        </button>
+        </Button>
       </div>
     </fieldset>
   );

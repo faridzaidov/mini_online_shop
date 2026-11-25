@@ -6,6 +6,13 @@ import { router } from './router';
 const queryClient = new QueryClient();
 useAuthStore.subscribe((current, previous) => {
   if (current.session?.token !== previous.session?.token) queryClient.clear();
+  if (
+    previous.session &&
+    !current.session &&
+    router.state.matches.some((match) => match.routeId === '/cart')
+  ) {
+    void router.invalidate();
+  }
 });
 
 export function App() {
