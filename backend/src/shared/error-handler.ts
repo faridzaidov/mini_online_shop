@@ -16,6 +16,24 @@ export const handleError: ErrorRequestHandler = (
     return;
   }
 
+  if (
+    error instanceof SyntaxError &&
+    'type' in error &&
+    error.type === 'entity.parse.failed'
+  ) {
+    response.status(400).json({ message: 'Sorğunun JSON formatı yanlışdır.' });
+    return;
+  }
+
+  if (
+    error instanceof Error &&
+    'type' in error &&
+    error.type === 'entity.too.large'
+  ) {
+    response.status(413).json({ message: 'Sorğunun məzmunu həddən böyükdür.' });
+    return;
+  }
+
   console.error(
     'Sorğu icra edilərkən gözlənilməz xəta baş verdi.',
     error instanceof Error ? error.name : undefined,

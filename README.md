@@ -59,6 +59,23 @@ Filtrlər birlikdə tətbiq olunur. Cavabda ad və ID üzrə sıralanan `items`,
 
 `GET /api/products/:id` bir məhsulu qaytarır. Yanlış UUID formatı HTTP `400`, tapılmayan məhsul HTTP `404` qaytarır. Hər iki endpoint `price` sahəsini JSON-da iki onluq rəqəmli string kimi qaytarır (məsələn, `"49.90"`).
 
+## Qeydiyyat və giriş API-si
+
+JWT imzalamaq və yoxlamaq üçün `backend/.env` faylında `JWT_SECRET` təyin edin. Açar ən azı 32 bayt olmalıdır. Təsadüfi dəyər yaratmaq üçün aşağıdakı əmri işlədin və çıxışı `JWT_SECRET` dəyəri kimi yalnız lokal `.env` faylına yazın.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+| Endpoint                  | JSON sorğusu                | Cavab                                                                        |
+| ------------------------- | --------------------------- | ---------------------------------------------------------------------------- |
+| `POST /api/auth/register` | `name`, `email`, `password` | `201` və `{ user }`, yanlış məlumat üçün `400`, təkrar email üçün `409`.     |
+| `POST /api/auth/login`    | `email`, `password`         | `200` və `{ token, user }`, yanlış email və ya şifrə üçün eyni `401` mesajı. |
+
+Ad boşluqlar təmizləndikdən sonra 1–100, şifrə isə 8–128 simvol olmalıdır. Email kiçik hərflərə çevrilir və kənar boşluqlar təmizlənir. Yeni hesab `USER` rolu ilə yaranır. `user` obyekti `id`, `name`, `email`, `role` və `createdAt` sahələrini ehtiva edir.
+
+JWT bir saat qüvvədədir. Qorunan marşrutlar üçün `Authorization: Bearer <token>` başlığı istifadə olunur. Middleware etibarsız, vaxtı bitmiş və ya göndərilməmiş token üçün `401`, admin icazəsi tələb olunan əməliyyatda `USER` rolu üçün `403` qaytarır.
+
 ## Kod yoxlamaları
 
 | Komanda                     | Təyinatı                                             |
