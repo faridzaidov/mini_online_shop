@@ -9,6 +9,7 @@ import {
   stringifySearchWith,
 } from '@tanstack/react-router';
 import { useCallback } from 'react';
+import { AdminLayout } from '../admin/layout/admin-layout';
 import { CartPage } from '../pages/cart/page/cart-page';
 import {
   parseCatalogSearch,
@@ -29,14 +30,6 @@ import {
 import { SiteHeader } from './site-header';
 
 const rootRoute = createRootRoute({
-  component: function Layout() {
-    return (
-      <>
-        <SiteHeader />
-        <Outlet />
-      </>
-    );
-  },
   notFoundComponent: function NotFound() {
     return (
       <main className={pageClass}>
@@ -63,8 +56,21 @@ const rootRoute = createRootRoute({
   },
 });
 
-const catalogRoute = createRoute({
+const storeRoute = createRoute({
   getParentRoute: () => rootRoute,
+  id: 'store',
+  component: function StoreLayout() {
+    return (
+      <>
+        <SiteHeader />
+        <Outlet />
+      </>
+    );
+  },
+});
+
+const catalogRoute = createRoute({
+  getParentRoute: () => storeRoute,
   path: '/',
   validateSearch: validateCatalogSearch,
   component: function CatalogRoute() {
@@ -82,7 +88,7 @@ const catalogRoute = createRoute({
 });
 
 const productRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storeRoute,
   path: '/products/$productId',
   component: function ProductRoute() {
     const { productId } = productRoute.useParams();
@@ -91,12 +97,12 @@ const productRoute = createRoute({
 });
 
 const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storeRoute,
   path: '/login',
   component: LoginPage,
 });
 const registerRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storeRoute,
   path: '/register',
   component: RegisterPage,
 });
@@ -108,14 +114,14 @@ function requireSession() {
 }
 
 const cartRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storeRoute,
   path: '/cart',
   beforeLoad: requireSession,
   component: CartPage,
 });
 
 const checkoutRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storeRoute,
   path: '/checkout',
   beforeLoad: requireSession,
   component: lazyRouteComponent(
@@ -125,7 +131,7 @@ const checkoutRoute = createRoute({
 });
 
 const myOrdersRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storeRoute,
   path: '/orders/my',
   beforeLoad: requireSession,
   component: lazyRouteComponent(
@@ -134,25 +140,24 @@ const myOrdersRoute = createRoute({
   ),
 });
 
-const AdminProductsPage = lazyRouteComponent(
-  () => import('../pages/admin-products/page/admin-products-page'),
-  'AdminProductsPage',
-);
+class AdminAccessDenied extends Error {}
 
-const adminProductsRoute = createRoute({
+const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/admin/products',
+  path: '/admin',
   beforeLoad: () => {
     requireSession();
-    return { isAdmin: useAuthStore.getState().session?.user.role === 'ADMIN' };
+    if (useAuthStore.getState().session?.user.role !== 'ADMIN') {
+      throw new AdminAccessDenied('Giriş icazəniz yoxdur');
+    }
   },
-  component: function AdminProductsRoute() {
-    const { isAdmin } = adminProductsRoute.useRouteContext();
-    if (isAdmin) return <AdminProductsPage />;
+  component: AdminLayout,
+  errorComponent: function AdminRouteError({ error }) {
+    if (!(error instanceof AdminAccessDenied)) throw error;
 
     return (
       <main className={pageClass}>
-        <h1 className={pageTitleClass}>Giriş icazəniz yoxdur</h1>
+        <h1 className={pageTitleClass}>{error.message}</h1>
         <Link to="/" className={textLinkClass}>
           Kataloqa qayıt
         </Link>
@@ -161,16 +166,35 @@ const adminProductsRoute = createRoute({
   },
 });
 
+const adminIndexRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/admin/products', replace: true });
+  },
+});
+
+const adminProductsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'products',
+  component: lazyRouteComponent(
+    () => import('../admin/pages/products/page/admin-products-page'),
+    'AdminProductsPage',
+  ),
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
-    catalogRoute,
-    productRoute,
-    loginRoute,
-    registerRoute,
-    cartRoute,
-    checkoutRoute,
-    myOrdersRoute,
-    adminProductsRoute,
+    storeRoute.addChildren([
+      catalogRoute,
+      productRoute,
+      loginRoute,
+      registerRoute,
+      cartRoute,
+      checkoutRoute,
+      myOrdersRoute,
+    ]),
+    adminRoute.addChildren([adminIndexRoute, adminProductsRoute]),
   ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),

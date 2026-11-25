@@ -6,6 +6,8 @@ export const pageTitleClass = `${titleClass} mb-6 text-[length:clamp(2.25rem,6vw
 
 export const focusClass =
   'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus';
+export const headerLinkClass =
+  'text-store-wordmark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus-light';
 export const textLinkClass = `${focusClass} text-store-accent underline underline-offset-[0.2em]`;
 export const buttonClass = `${focusClass} min-h-11 cursor-pointer rounded-lg border border-transparent bg-store-accent px-3.5 py-2 text-sm/[1.5] font-[650] text-white enabled:hover:bg-store-deep disabled:cursor-default disabled:border-store-disabled-border disabled:bg-store-disabled disabled:text-store-disabled-ink`;
 export const statusClass =

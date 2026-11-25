@@ -2,10 +2,10 @@ import { Link } from '@tanstack/react-router';
 import { useAuthStore } from '../shared/auth/auth-store';
 import { useCartItems } from '../shared/cart/cart-store';
 import { Button } from '../shared/ui/button';
-import { containerClass } from '../shared/ui/ui-classes';
-
-const headerLink =
-  'text-store-wordmark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus-light';
+import {
+  containerClass,
+  headerLinkClass as headerLink,
+} from '../shared/ui/ui-classes';
 
 export function SiteHeader() {
   const userId = useAuthStore((state) => state.session?.user.id);
@@ -41,10 +41,7 @@ export function SiteHeader() {
                 Sifarişlərim
               </Link>
               {isAdmin && (
-                <Link
-                  to="/admin/products"
-                  className={`${headerLink} hover:underline`}
-                >
+                <Link to="/admin" className={`${headerLink} hover:underline`}>
                   Admin məhsulları
                 </Link>
               )}

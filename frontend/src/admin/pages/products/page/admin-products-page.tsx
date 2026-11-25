@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
-import type { Product } from '../../../shared/products/product';
-import { Button } from '../../../shared/ui/button';
-import { Pagination } from '../../../shared/ui/pagination';
+import type { Product } from '../../../../shared/products/product';
+import { Button } from '../../../../shared/ui/button';
+import { Pagination } from '../../../../shared/ui/pagination';
 import {
   pageClass,
   pageTitleClass,
   statusClass,
-} from '../../../shared/ui/ui-classes';
+} from '../../../../shared/ui/ui-classes';
 import { ProductDelete } from '../components/product-delete';
 import { ProductForm } from '../components/product-form';
 import { ProductsTable } from '../components/products-table';

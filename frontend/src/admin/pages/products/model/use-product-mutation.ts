@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError } from '../../../shared/api/api-client';
+import { ApiError } from '../../../../shared/api/api-client';
 import { changeProduct } from '../api/admin-products-api';
 
 export function useProductMutation() {

@@ -1,5 +1,5 @@
-import { apiRequest } from '../../../shared/api/api-client';
-import type { Product } from '../../../shared/products/product';
+import { apiRequest } from '../../../../shared/api/api-client';
+import type { Product } from '../../../../shared/products/product';
 import type {
   AdminProductList,
   ProductChange,

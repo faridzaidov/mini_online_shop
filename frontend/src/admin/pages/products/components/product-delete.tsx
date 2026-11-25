@@ -1,5 +1,5 @@
-import type { Product } from '../../../shared/products/product';
-import { Button } from '../../../shared/ui/button';
+import type { Product } from '../../../../shared/products/product';
+import { Button } from '../../../../shared/ui/button';
 import { useProductMutation } from '../model/use-product-mutation';
 import { ProductDialog } from './product-dialog';
 

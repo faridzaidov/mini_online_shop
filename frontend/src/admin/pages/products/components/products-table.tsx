@@ -7,10 +7,10 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import { useMemo } from 'react';
-import { formatProductPrice } from '../../../shared/products/product-price';
-import type { Product } from '../../../shared/products/product';
-import { Button } from '../../../shared/ui/button';
-import { focusClass, textLinkClass } from '../../../shared/ui/ui-classes';
+import { formatProductPrice } from '../../../../shared/products/product-price';
+import type { Product } from '../../../../shared/products/product';
+import { Button } from '../../../../shared/ui/button';
+import { focusClass, textLinkClass } from '../../../../shared/ui/ui-classes';
 import type { AdminProductList } from '../model/admin-product-types';
 
 interface ProductsTableProps {

@@ -1,7 +1,7 @@
 import { revalidateLogic, useForm } from '@tanstack/react-form';
-import type { Product } from '../../../shared/products/product';
-import { Button } from '../../../shared/ui/button';
-import { Input } from '../../../shared/ui/input';
+import type { Product } from '../../../../shared/products/product';
+import { Button } from '../../../../shared/ui/button';
+import { Input } from '../../../../shared/ui/input';
 import {
   adminProductSchema,
   type AdminProductFormValues,

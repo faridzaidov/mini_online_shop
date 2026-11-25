@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Product } from '../../../shared/products/product';
+import type { Product } from '../../../../shared/products/product';
 import type { adminProductSchema } from './admin-product-schema';
 
 export const sortFields = ['name', 'price', 'stock', 'category'] as const;
