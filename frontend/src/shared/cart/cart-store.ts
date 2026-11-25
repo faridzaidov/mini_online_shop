@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { useAuthStore } from '../auth/auth-store';
 import type { Product } from '../products/product';
+import { readCart, writeCart } from './cart-storage';
 
 type CartProduct = Pick<
   Product,
@@ -30,73 +31,82 @@ interface CartState {
 
 const emptyCart: readonly CartItem[] = [];
 
-export const useCartStore = create<CartState>()(
-  persist(
-    (set, get) => ({
-      carts: {},
-      addProduct: (userId, product, quantity) => {
-        const { carts } = get();
-        const items = carts[userId] ?? emptyCart;
-        const previous = items.find((item) => item.id === product.id);
-        const previousQuantity = previous?.quantity ?? 0;
-        const nextQuantity = Math.min(
-          product.stock,
-          previousQuantity + quantity,
-        );
+export const useCartStore = create<CartState>()((set, get) => {
+  function setCart(userId: string, items: CartItem[]) {
+    writeCart(userId, items);
+    set(({ carts }) => ({ carts: { ...carts, [userId]: items } }));
+  }
 
-        if (nextQuantity > 0) {
-          const { id, name, imageUrl, price, stock } = product;
-          const line = {
-            id,
-            name,
-            imageUrl,
-            price,
-            stock,
-            quantity: nextQuantity,
-          };
-          const nextItems = previous
-            ? items.map((item) => (item.id === id ? line : item))
-            : [...items, line];
-          set({ carts: { ...carts, [userId]: nextItems } });
-        }
+  return {
+    carts: {},
+    addProduct: (userId, product, quantity) => {
+      const { carts } = get();
+      const items = carts[userId] ?? emptyCart;
+      const previous = items.find((item) => item.id === product.id);
+      const previousQuantity = previous?.quantity ?? 0;
+      const nextQuantity = Math.min(product.stock, previousQuantity + quantity);
 
-        return {
-          added: nextQuantity > previousQuantity,
-          atStockLimit: nextQuantity === product.stock,
+      if (nextQuantity > 0) {
+        const { id, name, imageUrl, price, stock } = product;
+        const line = {
+          id,
+          name,
+          imageUrl,
+          price,
+          stock,
+          quantity: nextQuantity,
         };
-      },
-      setQuantity: (userId, productId, quantity) =>
-        set(({ carts }) => ({
-          carts: {
-            ...carts,
-            [userId]: (carts[userId] ?? emptyCart).map((item) => {
-              if (item.id !== productId) return item;
-              return {
-                ...item,
-                quantity: Math.min(item.stock, Math.max(1, quantity)),
-              };
-            }),
-          },
-        })),
-      removeProduct: (userId, productId) =>
-        set(({ carts }) => ({
-          carts: {
-            ...carts,
-            [userId]: (carts[userId] ?? emptyCart).filter(
-              (item) => item.id !== productId,
-            ),
-          },
-        })),
-      clearCart: (userId) =>
-        set(({ carts }) => {
-          const nextCarts = { ...carts };
-          delete nextCarts[userId];
-          return { carts: nextCarts };
+        const nextItems = previous
+          ? items.map((item) => (item.id === id ? line : item))
+          : [...items, line];
+        setCart(userId, nextItems);
+      }
+
+      return {
+        added: nextQuantity > previousQuantity,
+        atStockLimit: nextQuantity === product.stock,
+      };
+    },
+    setQuantity: (userId, productId, quantity) => {
+      const items = get().carts[userId] ?? emptyCart;
+      setCart(
+        userId,
+        items.map((item) => {
+          if (item.id !== productId) return item;
+          return {
+            ...item,
+            quantity: Math.min(item.stock, Math.max(1, quantity)),
+          };
         }),
-    }),
-    { name: 'mini-magaza-cart', partialize: ({ carts }) => ({ carts }) },
-  ),
-);
+      );
+    },
+    removeProduct: (userId, productId) => {
+      const items = get().carts[userId] ?? emptyCart;
+      setCart(
+        userId,
+        items.filter((item) => item.id !== productId),
+      );
+    },
+    clearCart: (userId) => setCart(userId, []),
+  };
+});
+
+function loadCart(userId: string | undefined) {
+  if (!userId) return;
+
+  const items = readCart(userId);
+  if (items) {
+    useCartStore.setState(({ carts }) => ({
+      carts: { ...carts, [userId]: items },
+    }));
+  }
+}
+
+loadCart(useAuthStore.getState().session?.user.id);
+useAuthStore.subscribe((current, previous) => {
+  const userId = current.session?.user.id;
+  if (userId !== previous.session?.user.id) loadCart(userId);
+});
 
 export function useCartItems(userId: string | undefined) {
   return useCartStore((state) =>
