@@ -1,4 +1,4 @@
-import { pageSize } from '../products/products-api';
+import { pageSize } from '../api/catalog-api';
 
 export interface CatalogSearch {
   q?: string;

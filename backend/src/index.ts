@@ -1,6 +1,6 @@
 import express from 'express';
-import { handleError } from './error-handler.js';
 import { productsRouter } from './products/products.routes.js';
+import { handleError } from './shared/error-handler.js';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);

@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import { focusClass, priceClass } from '../components/ui/ui-classes';
-import { ProductImage } from './product-image';
-import { formatProductPrice } from './product-price';
-import type { Product } from './products-api';
+import { ProductImage } from '../../../shared/products/product-image';
+import { formatProductPrice } from '../../../shared/products/product-price';
+import type { Product } from '../../../shared/products/product';
+import { focusClass, priceClass } from '../../../shared/ui/ui-classes';
 
 export function ProductCard({ product }: { product: Product }) {
   const { id, imageUrl, name, price, stock, category } = product;

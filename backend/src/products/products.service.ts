@@ -1,5 +1,5 @@
 import { Prisma, type Product } from '../../generated/prisma/client.js';
-import { getPrisma } from '../prisma.js';
+import { getPrisma } from '../shared/prisma.js';
 
 interface ProductListOptions {
   q?: string;

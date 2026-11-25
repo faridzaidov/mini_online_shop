@@ -1,4 +1,4 @@
-import { focusClass } from '../components/ui/ui-classes';
+import { focusClass } from '../../../shared/ui/ui-classes';
 
 interface CatalogFiltersProps {
   query: string;

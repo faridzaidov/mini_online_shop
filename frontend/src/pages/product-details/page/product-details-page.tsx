@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { ProductImage } from '../../../shared/products/product-image';
+import { formatProductPrice } from '../../../shared/products/product-price';
 import {
   buttonClass,
   pageClass,
@@ -8,11 +10,9 @@ import {
   statusClass,
   textLinkClass,
   titleClass,
-} from '../components/ui/ui-classes';
-import { ProductImage } from './product-image';
-import { formatProductPrice } from './product-price';
-import { fetchProduct } from './products-api';
-import { QuantityPicker } from './quantity-picker';
+} from '../../../shared/ui/ui-classes';
+import { fetchProduct } from '../api/product-details-api';
+import { QuantityPicker } from '../components/quantity-picker';
 
 export function ProductDetailsPage({ productId }: { productId: string }) {
   const productQuery = useQuery({

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buttonClass } from '../components/ui/ui-classes';
+import { buttonClass } from '../../../shared/ui/ui-classes';
 
 export function QuantityPicker({ stock }: { stock: number }) {
   const [selected, setSelected] = useState(1);

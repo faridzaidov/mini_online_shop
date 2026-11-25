@@ -1,17 +1,16 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocation } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
-import { Pagination } from '../components/ui/pagination';
 import {
   buttonClass,
   pageClass,
   pageTitleClass,
   statusClass,
-} from '../components/ui/ui-classes';
-import { ProductCard } from '../products/product-card';
-import { fetchProducts } from '../products/products-api';
-import { CatalogFilters } from './catalog-filters';
-import type { CatalogSearch } from './catalog-search';
+} from '../../../shared/ui/ui-classes';
+import { fetchProducts } from '../api/catalog-api';
+import { CatalogFilters } from '../components/catalog-filters';
+import { CatalogResults } from '../components/catalog-results';
+import type { CatalogSearch } from '../model/catalog-search';
 
 interface CatalogPageProps {
   search: CatalogSearch;
@@ -81,45 +80,17 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
           </div>
         ) : (
           results && (
-            <>
-              <p
-                className="mt-6 mb-3 text-sm/[1.5] font-[650] text-store-muted"
-                role="status"
-              >
-                {results.total} məhsul
-              </p>
-              {results.items.length ? (
-                <ul
-                  className="grid grid-cols-1 gap-5 [@media(36rem<width<=56rem)]:grid-cols-2 [@media(width>56rem)]:grid-cols-3"
-                  role="list"
-                >
-                  {results.items.map((product) => (
-                    <li key={product.id}>
-                      <ProductCard product={product} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className={statusClass}>
-                  {results.total === 0
-                    ? 'Uyğun məhsul tapılmadı.'
-                    : 'Bu səhifədə məhsul yoxdur.'}
-                </div>
-              )}
-              <Pagination
-                page={results.page}
-                pageSize={results.pageSize}
-                total={results.total}
-                disabled={term !== q}
-                onPageChange={(next) =>
-                  onSearchChange({
-                    q,
-                    category,
-                    page: next === 1 ? undefined : next,
-                  })
-                }
-              />
-            </>
+            <CatalogResults
+              results={results}
+              paginationDisabled={term !== q}
+              onPageChange={(next) =>
+                onSearchChange({
+                  q,
+                  category,
+                  page: next === 1 ? undefined : next,
+                })
+              }
+            />
           )
         )}
       </section>

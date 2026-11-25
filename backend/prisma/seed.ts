@@ -1,5 +1,5 @@
 import type { Prisma } from '../generated/prisma/client.js';
-import { getPrisma } from '../src/prisma.js';
+import { getPrisma } from '../src/shared/prisma.js';
 
 const products: Prisma.ProductCreateManyInput[] = [
   {

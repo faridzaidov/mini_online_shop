@@ -7,20 +7,20 @@ import {
   stringifySearchWith,
 } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { CatalogPage } from '../catalog/catalog-page';
 import {
   parseCatalogSearch,
   validateCatalogSearch,
   type CatalogSearch,
-} from '../catalog/catalog-search';
+} from '../pages/catalog/model/catalog-search';
+import { CatalogPage } from '../pages/catalog/page/catalog-page';
+import { ProductDetailsPage } from '../pages/product-details/page/product-details-page';
 import {
   buttonClass,
   containerClass,
   pageClass,
   pageTitleClass,
   textLinkClass,
-} from '../components/ui/ui-classes';
-import { ProductDetailsPage } from '../products/product-details-page';
+} from '../shared/ui/ui-classes';
 
 const rootRoute = createRootRoute({
   component: function Layout() {
