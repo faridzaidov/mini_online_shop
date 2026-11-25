@@ -38,8 +38,28 @@ export async function fetchProducts(
   if (category) params.set('category', category);
 
   const response = await fetch(`/api/products?${params}`, { signal });
-  if (!response.ok)
-    throw new Error(`Product request failed (${response.status})`);
+  return readProductResponse<ProductList>(response);
+}
 
-  return response.json() as Promise<ProductList>;
+export async function fetchProduct(
+  productId: string,
+  signal: AbortSignal,
+): Promise<Product | null> {
+  const response = await fetch(
+    `/api/products/${encodeURIComponent(productId)}`,
+    { signal },
+  );
+  if (response.status === 404) {
+    return null;
+  }
+
+  return readProductResponse<Product>(response);
+}
+
+function readProductResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new Error(`Product request failed (${response.status})`);
+  }
+
+  return response.json() as Promise<T>;
 }

@@ -7,20 +7,31 @@ import {
   stringifySearchWith,
 } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { CatalogPage } from './catalog/catalog-page';
+import { CatalogPage } from '../catalog/catalog-page';
 import {
   parseCatalogSearch,
   validateCatalogSearch,
   type CatalogSearch,
-} from './catalog/catalog-search';
+} from '../catalog/catalog-search';
+import {
+  buttonClass,
+  containerClass,
+  pageClass,
+  pageTitleClass,
+  textLinkClass,
+} from '../components/ui/ui-classes';
+import { ProductDetailsPage } from '../products/product-details-page';
 
 const rootRoute = createRootRoute({
   component: function Layout() {
     return (
       <>
-        <header className="site-header">
-          <div className="container">
-            <Link to="/" className="wordmark">
+        <header className="bg-store-deep py-4">
+          <div className={containerClass}>
+            <Link
+              to="/"
+              className="font-[720] text-store-wordmark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus-light"
+            >
               Mini mağaza
             </Link>
           </div>
@@ -31,17 +42,23 @@ const rootRoute = createRootRoute({
   },
   notFoundComponent: function NotFound() {
     return (
-      <main className="container route-status">
-        <h1>Səhifə tapılmadı</h1>
-        <Link to="/">Kataloqa qayıt</Link>
+      <main className={pageClass}>
+        <h1 className={pageTitleClass}>Səhifə tapılmadı</h1>
+        <Link to="/" className={textLinkClass}>
+          Kataloqa qayıt
+        </Link>
       </main>
     );
   },
   errorComponent: function RouteError() {
     return (
-      <main className="container route-status" role="alert">
-        <h1>Səhifəni açmaq mümkün olmadı</h1>
-        <button type="button" onClick={() => window.location.reload()}>
+      <main className={pageClass} role="alert">
+        <h1 className={pageTitleClass}>Səhifəni açmaq mümkün olmadı</h1>
+        <button
+          className={buttonClass}
+          type="button"
+          onClick={() => window.location.reload()}
+        >
           Səhifəni yenilə
         </button>
       </main>
@@ -67,8 +84,17 @@ const catalogRoute = createRoute({
   },
 });
 
+const productRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/products/$productId',
+  component: function ProductRoute() {
+    const { productId } = productRoute.useParams();
+    return <ProductDetailsPage productId={productId} />;
+  },
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([catalogRoute]),
+  routeTree: rootRoute.addChildren([catalogRoute, productRoute]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),
 });

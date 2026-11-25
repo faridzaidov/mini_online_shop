@@ -1,10 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocation } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import { Pagination } from '../components/ui/pagination';
+import {
+  buttonClass,
+  pageClass,
+  pageTitleClass,
+  statusClass,
+} from '../components/ui/ui-classes';
+import { ProductCard } from '../products/product-card';
+import { fetchProducts } from '../products/products-api';
+import { CatalogFilters } from './catalog-filters';
 import type { CatalogSearch } from './catalog-search';
-import { Pagination } from './pagination';
-import { ProductCard } from './product-card';
-import { fetchProducts } from './products-api';
 
 interface CatalogPageProps {
   search: CatalogSearch;
@@ -43,69 +50,49 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
   const results = products.isPlaceholderData ? undefined : products.data;
 
   return (
-    <main className="container catalog">
-      <h1>Məhsul kataloqu</h1>
+    <main className={pageClass}>
+      <h1 className={pageTitleClass}>Məhsul kataloqu</h1>
 
-      <div className="filters" role="search" aria-label="Məhsul filtrləri">
-        <label>
-          Məhsul axtarışı
-          <input
-            type="search"
-            value={draft.value}
-            onChange={(event) =>
-              setDraft({
-                location,
-                q,
-                value: event.target.value.replaceAll('\0', ''),
-              })
-            }
-            placeholder="Məhsul adını yazın"
-          />
-        </label>
-        <label>
-          Kateqoriya
-          <select
-            value={category ?? ''}
-            onChange={(event) =>
-              onSearchChange({
-                q: term,
-                category: event.target.value || undefined,
-              })
-            }
-          >
-            <option value="">Bütün kateqoriyalar</option>
-            {category && !categories.includes(category) && (
-              <option value={category}>{category}</option>
-            )}
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <CatalogFilters
+        query={draft.value}
+        category={category}
+        categories={categories}
+        onQueryChange={(value) =>
+          setDraft({ location, q, value: value.replaceAll('\0', '') })
+        }
+        onCategoryChange={(category) => onSearchChange({ q: term, category })}
+      />
 
       <section aria-label="Məhsullar">
         {loading ? (
-          <div className="catalog-status" role="status">
+          <div className={statusClass} role="status">
             Məhsullar yüklənir…
           </div>
         ) : products.isError ? (
-          <div className="catalog-status" role="alert">
+          <div className={statusClass} role="alert">
             <p>Məhsulları yükləmək mümkün olmadı.</p>
-            <button type="button" onClick={() => void products.refetch()}>
+            <button
+              className={buttonClass}
+              type="button"
+              onClick={() => void products.refetch()}
+            >
               Yenidən yoxla
             </button>
           </div>
         ) : (
           results && (
             <>
-              <p className="result-count" role="status">
+              <p
+                className="mt-6 mb-3 text-sm/[1.5] font-[650] text-store-muted"
+                role="status"
+              >
                 {results.total} məhsul
               </p>
               {results.items.length ? (
-                <ul className="product-grid">
+                <ul
+                  className="grid grid-cols-1 gap-5 [@media(36rem<width<=56rem)]:grid-cols-2 [@media(width>56rem)]:grid-cols-3"
+                  role="list"
+                >
                   {results.items.map((product) => (
                     <li key={product.id}>
                       <ProductCard product={product} />
@@ -113,7 +100,7 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
                   ))}
                 </ul>
               ) : (
-                <div className="catalog-status">
+                <div className={statusClass}>
                   {results.total === 0
                     ? 'Uyğun məhsul tapılmadı.'
                     : 'Bu səhifədə məhsul yoxdur.'}

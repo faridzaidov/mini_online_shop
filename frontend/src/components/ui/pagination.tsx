@@ -1,3 +1,5 @@
+import { buttonClass } from './ui-classes';
+
 interface PaginationProps {
   page: number;
   pageSize: number;
@@ -17,8 +19,12 @@ export function Pagination({
   if (pageCount === 1 && page === 1) return null;
 
   return (
-    <nav className="pagination" aria-label="Kataloq səhifələri">
+    <nav
+      className="mt-6 flex flex-wrap items-center justify-center gap-3 tabular-nums"
+      aria-label="Kataloq səhifələri"
+    >
       <button
+        className={buttonClass}
         type="button"
         disabled={disabled || page <= 1}
         onClick={() => onPageChange(Math.min(page - 1, pageCount))}
@@ -29,6 +35,7 @@ export function Pagination({
         {page} / {pageCount}
       </span>
       <button
+        className={buttonClass}
         type="button"
         disabled={disabled || page >= pageCount}
         onClick={() => onPageChange(page + 1)}
