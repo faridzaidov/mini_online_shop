@@ -1,4 +1,4 @@
-import { readProductResponse } from '../../../shared/products/product-response';
+import { apiRequest } from '../../../shared/api/api-client';
 import type { Product } from '../../../shared/products/product';
 
 export interface ProductList {
@@ -17,7 +17,7 @@ interface ProductFilters {
   page: number;
 }
 
-export async function fetchProducts(
+export function fetchProducts(
   { q, category, page }: ProductFilters,
   signal: AbortSignal,
 ): Promise<ProductList> {
@@ -28,6 +28,5 @@ export async function fetchProducts(
   if (q) params.set('q', q);
   if (category) params.set('category', category);
 
-  const response = await fetch(`/api/products?${params}`, { signal });
-  return readProductResponse<ProductList>(response);
+  return apiRequest<ProductList>(`/api/products?${params}`, { signal });
 }

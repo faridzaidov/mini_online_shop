@@ -13,29 +13,22 @@ import {
   type CatalogSearch,
 } from '../pages/catalog/model/catalog-search';
 import { CatalogPage } from '../pages/catalog/page/catalog-page';
+import { LoginPage } from '../pages/login/page/login-page';
 import { ProductDetailsPage } from '../pages/product-details/page/product-details-page';
+import { RegisterPage } from '../pages/register/page/register-page';
 import {
   buttonClass,
-  containerClass,
   pageClass,
   pageTitleClass,
   textLinkClass,
 } from '../shared/ui/ui-classes';
+import { SiteHeader } from './site-header';
 
 const rootRoute = createRootRoute({
   component: function Layout() {
     return (
       <>
-        <header className="bg-store-deep py-4">
-          <div className={containerClass}>
-            <Link
-              to="/"
-              className="font-[720] text-store-wordmark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus-light"
-            >
-              Mini mağaza
-            </Link>
-          </div>
-        </header>
+        <SiteHeader />
         <Outlet />
       </>
     );
@@ -93,8 +86,24 @@ const productRoute = createRoute({
   },
 });
 
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  component: LoginPage,
+});
+const registerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/register',
+  component: RegisterPage,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([catalogRoute, productRoute]),
+  routeTree: rootRoute.addChildren([
+    catalogRoute,
+    productRoute,
+    loginRoute,
+    registerRoute,
+  ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),
 });

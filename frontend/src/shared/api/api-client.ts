@@ -1,0 +1,50 @@
+import { useAuthStore } from '../auth/auth-store';
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+interface ApiOptions extends RequestInit {
+  requiresAuth?: boolean;
+}
+
+export async function apiRequest<T>(
+  path: `/api/${string}`,
+  options: ApiOptions = {},
+): Promise<T> {
+  const { requiresAuth, ...init } = options;
+  const token = useAuthStore.getState().session?.token;
+  const headers = new Headers(init.headers);
+
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  const response = await fetch(path, { ...init, headers });
+  if (response.ok) return response.json() as Promise<T>;
+
+  const auth = useAuthStore.getState();
+  if (
+    response.status === 401 &&
+    requiresAuth &&
+    token &&
+    auth.session?.token === token
+  ) {
+    auth.clearSession();
+    window.location.replace('/login');
+  }
+
+  const body: unknown = await response.json().catch(() => null);
+  const message =
+    body &&
+    typeof body === 'object' &&
+    'message' in body &&
+    typeof body.message === 'string'
+      ? body.message
+      : 'Sorğunu icra etmək mümkün olmadı.';
+  throw new ApiError(response.status, message);
+}
