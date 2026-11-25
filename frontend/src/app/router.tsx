@@ -124,6 +124,16 @@ const checkoutRoute = createRoute({
   ),
 });
 
+const myOrdersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/orders/my',
+  beforeLoad: requireSession,
+  component: lazyRouteComponent(
+    () => import('../pages/my-orders/page/my-orders-page'),
+    'MyOrdersPage',
+  ),
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     catalogRoute,
@@ -132,6 +142,7 @@ export const router = createRouter({
     registerRoute,
     cartRoute,
     checkoutRoute,
+    myOrdersRoute,
   ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),

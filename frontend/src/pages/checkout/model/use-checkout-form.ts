@@ -4,6 +4,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
+import { myOrdersQueryKey } from '../../my-orders/api/my-orders-api';
 import { useAuthStore } from '../../../shared/auth/auth-store';
 import { useCartStore } from '../../../shared/cart/cart-store';
 import { createOrder } from '../api/checkout-api';
@@ -65,6 +66,10 @@ export function useCheckoutForm(
       if (draft?.userId === userId) draft = undefined;
       onCreated(order);
       cart.clearCart(userId);
+      void queryClient.invalidateQueries({
+        queryKey: myOrdersQueryKey(userId),
+        exact: true,
+      });
 
       const productIds = new Set(order.items.map(({ productId }) => productId));
       void queryClient.invalidateQueries({

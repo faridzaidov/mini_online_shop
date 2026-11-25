@@ -44,9 +44,14 @@ export function CheckoutPage() {
               </dd>
             </div>
           </dl>
-          <Link to="/" className={textLinkClass}>
-            Kataloqa qayıt
-          </Link>
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+            <Link to="/orders/my" className={textLinkClass}>
+              Sifarişlərim
+            </Link>
+            <Link to="/" className={textLinkClass}>
+              Kataloqa qayıt
+            </Link>
+          </div>
         </section>
       ) : items.length ? (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">

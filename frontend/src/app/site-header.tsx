@@ -35,12 +35,17 @@ export function SiteHeader() {
             </span>
           </Link>
           {userId ? (
-            <Button
-              onClick={clearSession}
-              className="focus-visible:outline-store-focus-light"
-            >
-              Çıxış
-            </Button>
+            <>
+              <Link to="/orders/my" className={`${headerLink} hover:underline`}>
+                Sifarişlərim
+              </Link>
+              <Button
+                onClick={clearSession}
+                className="focus-visible:outline-store-focus-light"
+              >
+                Çıxış
+              </Button>
+            </>
           ) : (
             <>
               <Link to="/login" className={`${headerLink} hover:underline`}>

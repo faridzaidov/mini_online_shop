@@ -10,7 +10,10 @@ useAuthStore.subscribe((current, previous) => {
     previous.session &&
     !current.session &&
     router.state.matches.some(
-      ({ routeId }) => routeId === '/cart' || routeId === '/checkout',
+      ({ routeId }) =>
+        routeId === '/cart' ||
+        routeId === '/checkout' ||
+        routeId === '/orders/my',
     )
   ) {
     void router.invalidate();
