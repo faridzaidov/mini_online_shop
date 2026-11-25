@@ -22,6 +22,8 @@ npm run dev -w backend
 
 Frontend standart olaraq `http://localhost:5173` ünvanında açılır. Backend üçün standart port `3000`-dir. Portu dəyişmək üçün `backend/.env.example` faylını `backend/.env` kimi kopyalayıb `PORT` dəyərini yeniləyin.
 
+Kataloq `/` ünvanında açılır. Vite `/api` sorğularını standart olaraq `http://127.0.0.1:3000` ünvanına yönləndirir. Backend başqa portda işləyirsə, frontend-i, məsələn, `API_PROXY_TARGET=http://127.0.0.1:3001 npm run dev -w frontend` ilə başladın.
+
 ```sh
 curl -i http://127.0.0.1:3000/api/health
 ```
