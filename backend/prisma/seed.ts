@@ -1,5 +1,5 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient, type Prisma } from '../generated/prisma/client.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { getPrisma } from '../src/prisma.js';
 
 const products: Prisma.ProductCreateManyInput[] = [
   {
@@ -30,17 +30,7 @@ const products: Prisma.ProductCreateManyInput[] = [
   },
 ];
 
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error('DATABASE_URL təyin edilməyib.');
-}
-
-const schema =
-  new URL(connectionString).searchParams.get('schema') ?? undefined;
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString }, { schema }),
-});
+const prisma = getPrisma();
 
 try {
   const { count } = await prisma.product.createMany({

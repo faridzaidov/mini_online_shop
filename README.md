@@ -42,6 +42,21 @@ npm run db:seed -w backend
 
 `db:generate` Prisma Client-i yaradır və `npm ci` zamanı avtomatik işləyir. `db:migrate` mövcud migrasiyaları tətbiq edir. `db:seed` nümunə məhsulları sabit identifikatorlarla əlavə edir və mövcud sətrləri qoruyur.
 
+## Məhsul API-si
+
+`GET /api/products` aşağıdakı istəyə bağlı sorğu parametrlərini qəbul edir.
+
+| Parametr   | Təyinatı                                                   |
+| ---------- | ---------------------------------------------------------- |
+| `q`        | Məhsul adında böyük-kiçik hərf fərqi olmadan mətn axtarır. |
+| `category` | Kateqoriya adına dəqiq uyğunluğu yoxlayır.                 |
+| `page`     | Müsbət tam ədəd. Standart dəyər `1`-dir.                   |
+| `pageSize` | `1`–`100` aralığında tam ədəd. Standart dəyər `12`-dir.    |
+
+Filtrlər birlikdə tətbiq olunur. Cavabda ad və ID üzrə sıralanan `items`, filtrə uyğun məhsul sayı `total`, sorğunun `page` və `pageSize` dəyərləri, eləcə də bütün bazadakı unikal `categories` qaytarılır. Boş nəticə HTTP `200` və `items: []` qaytarır. Yanlış parametrlər HTTP `400` qaytarır.
+
+`GET /api/products/:id` bir məhsulu qaytarır. Yanlış UUID formatı HTTP `400`, tapılmayan məhsul HTTP `404` qaytarır. Hər iki endpoint `price` sahəsini JSON-da iki onluq rəqəmli string kimi qaytarır (məsələn, `"49.90"`).
+
 ## Kod yoxlamaları
 
 | Komanda                     | Təyinatı                                             |
