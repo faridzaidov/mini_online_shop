@@ -3,7 +3,7 @@ import type { Role } from '../../generated/prisma/client.js';
 import { getAuthIdentity } from './auth.service.js';
 import { verifyAccessToken } from './auth.token.js';
 
-interface AuthLocals {
+export interface AuthLocals {
   user?: { id: string; role: Role };
 }
 

@@ -32,4 +32,40 @@ model User {
   passwordHash String
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  delivered
+  cancelled
+}
+
+model Order {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String      @db.Uuid
+  name       String      @db.VarChar(100)
+  phone      String      @db.VarChar(32)
+  address    String
+  totalPrice Decimal     @db.Decimal(30, 2)
+  status     OrderStatus @default(pending)
+  createdAt  DateTime    @default(now())
+  user       User        @relation(fields: [userId], references: [id])
+  items      OrderItem[]
+
+  @@index([userId])
+}
+
+model OrderItem {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId     String  @db.Uuid
+  // Historical snapshot. The product may be deleted after the order is placed.
+  productId   String  @db.Uuid
+  productName String  @db.VarChar(100)
+  quantity    Int
+  unitPrice   Decimal @db.Decimal(12, 2)
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, productId])
 }

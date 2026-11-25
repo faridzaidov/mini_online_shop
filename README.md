@@ -76,6 +76,25 @@ Ad boşluqlar təmizləndikdən sonra 1–100, şifrə isə 8–128 simvol olmal
 
 JWT bir saat qüvvədədir. Qorunan marşrutlar üçün `Authorization: Bearer <token>` başlığı istifadə olunur. Middleware etibarsız, vaxtı bitmiş və ya göndərilməmiş token üçün `401`, admin icazəsi tələb olunan əməliyyatda `USER` rolu üçün `403` qaytarır.
 
+## Sifariş API-si
+
+`POST /api/orders` üçün `Authorization: Bearer <token>` və `Content-Type: application/json` başlıqlarını göndərin. `items` boş olmamalıdır. Hər məhsul ID-si bir dəfə göndərilir və `quantity` müsbət tam ədəd olmalıdır. Telefon nömrəsi 7–15 rəqəm daşımalıdır. Nömrədə `+`, boşluq, mötərizə və defis işlətmək olar.
+
+```json
+{
+  "name": "Nümunə Alıcı",
+  "phone": "+994 50 123 45 67",
+  "address": "Bakı, Nümunə küçəsi 10",
+  "items": [
+    { "productId": "714dbbaa-458b-464a-9e6e-cf44a1ab8625", "quantity": 2 }
+  ]
+}
+```
+
+Uğurlu cavab `201` və `{ order }` obyektidir. `order` daxilində `id`, `userId`, `name`, `phone`, `address`, `totalPrice`, `status`, `createdAt` və `items` sahələri olur. Yeni sifarişin statusu `pending`-dir. Hər məhsul sətrində `id`, `productId`, `productName`, `quantity` və `unitPrice` olur. Server istifadəçini sessiyadan, məhsul adını və qiymətini bazadan götürür. Yuxarıdakı nümunədə `unitPrice` `"49.90"`, `totalPrice` isə `"99.80"` kimi qaytarılır.
+
+Yanlış sorğu `400`, etibarsız və ya göndərilməmiş token `401`, mövcud olmayan məhsul `404`, çatışmayan stok isə `409` qaytarır. Məhsul xətaları cavabda `productId` sahəsini də ehtiva edir.
+
 ## Kod yoxlamaları
 
 | Komanda                     | Təyinatı                                             |
