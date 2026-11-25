@@ -48,16 +48,30 @@ npm run db:seed -w backend
 
 `GET /api/products` aşağıdakı istəyə bağlı sorğu parametrlərini qəbul edir.
 
-| Parametr   | Təyinatı                                                   |
-| ---------- | ---------------------------------------------------------- |
-| `q`        | Məhsul adında böyük-kiçik hərf fərqi olmadan mətn axtarır. |
-| `category` | Kateqoriya adına dəqiq uyğunluğu yoxlayır.                 |
-| `page`     | Müsbət tam ədəd. Standart dəyər `1`-dir.                   |
-| `pageSize` | `1`–`100` aralığında tam ədəd. Standart dəyər `12`-dir.    |
+| Parametr    | Təyinatı                                                              |
+| ----------- | --------------------------------------------------------------------- |
+| `q`         | Məhsul adında böyük-kiçik hərf fərqi olmadan mətn axtarır.            |
+| `category`  | Kateqoriya adına dəqiq uyğunluğu yoxlayır.                            |
+| `page`      | Müsbət tam ədəd. Standart dəyər `1`-dir.                              |
+| `pageSize`  | `1`–`100` aralığında tam ədəd. Standart dəyər `12`-dir.               |
+| `sortBy`    | `name`, `price`, `stock` və ya `category`. Standart dəyər `name`-dir. |
+| `sortOrder` | `asc` və ya `desc`. Standart dəyər `asc`-dir.                         |
 
-Filtrlər birlikdə tətbiq olunur. Cavabda ad və ID üzrə sıralanan `items`, filtrə uyğun məhsul sayı `total`, sorğunun `page` və `pageSize` dəyərləri, eləcə də bütün bazadakı unikal `categories` qaytarılır. Boş nəticə HTTP `200` və `items: []` qaytarır. Yanlış parametrlər HTTP `400` qaytarır.
+Filtrlər birlikdə tətbiq olunur. Sıralama səhifələmədən əvvəl aparılır. Sıralama sahəsi eyni olduqda ID üzrə artan sıra tətbiq olunur. Cavabda `items`, filtrə uyğun məhsul sayı `total`, sorğunun `page` və `pageSize` dəyərləri, eləcə də bütün bazadakı unikal `categories` qaytarılır. Boş nəticə HTTP `200` və `items: []` qaytarır. Yanlış parametrlər HTTP `400` qaytarır.
 
 `GET /api/products/:id` bir məhsulu qaytarır. Yanlış UUID formatı HTTP `400`, tapılmayan məhsul HTTP `404` qaytarır. Hər iki endpoint `price` sahəsini JSON-da iki onluq rəqəmli string kimi qaytarır (məsələn, `"49.90"`).
+
+### Məhsul idarəetməsi
+
+Aşağıdakı endpointlər `Authorization: Bearer <token>` başlığı və `ADMIN` rolu tələb edir. Token olmadıqda və ya etibarsız olduqda `401`, adi istifadəçi üçün `403` qaytarılır.
+
+| Endpoint                   | Uğurlu cavab               |
+| -------------------------- | -------------------------- |
+| `POST /api/products`       | `201` və yaradılmış məhsul |
+| `PUT /api/products/:id`    | `200` və yenilənmiş məhsul |
+| `DELETE /api/products/:id` | Boş gövdə ilə `204`        |
+
+POST və PUT JSON gövdəsində `name`, `price`, `stock`, `category` və `imageUrl` tələb olunur. Ad 1–100 simvol, kateqoriya boş olmayan mətn, `imageUrl` isə HTTP və ya HTTPS ünvanı olmalıdır. `price` müsbət ədəd və ya decimal string ola bilər. Tam hissədə ən çox 10, onluq hissədə isə ən çox 2 rəqəm qəbul olunur. `stock` `0`–`2147483647` aralığında tam ədəddir. `description` mətn və ya `null` ola bilər. Sahə göndərilmədikdə `null` saxlanılır. Yazma cavablarında `price` iki onluq rəqəmli string-dir. Yanlış sahə və ya ID üçün `400`, mövcud olmayan məhsul üçün `404` qaytarılır.
 
 ## Qeydiyyat və giriş API-si
 
@@ -75,6 +89,16 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 Ad boşluqlar təmizləndikdən sonra 1–100, şifrə isə 8–128 simvol olmalıdır. Email kiçik hərflərə çevrilir və kənar boşluqlar təmizlənir. Yeni hesab `USER` rolu ilə yaranır. `user` obyekti `id`, `name`, `email`, `role` və `createdAt` sahələrini ehtiva edir.
 
 JWT bir saat qüvvədədir. Qorunan marşrutlar üçün `Authorization: Bearer <token>` başlığı istifadə olunur. Middleware etibarsız, vaxtı bitmiş və ya göndərilməmiş token üçün `401`, admin icazəsi tələb olunan əməliyyatda `USER` rolu üçün `403` qaytarır.
+
+### Lokal admin hesabı
+
+Migrasiyaları tətbiq etdikdən sonra `ADMIN_EMAIL` və `ADMIN_PASSWORD` dəyərlərini mühitdə və ya lokal `backend/.env` faylında təyin edin. İstəyə bağlı `ADMIN_NAME` üçün standart dəyər `Admin`-dir. Şifrə qeydiyyatdakı kimi 8–128 simvol olmalıdır.
+
+```sh
+npm run admin:create -w backend
+```
+
+Skript hesabı `ADMIN` rolu ilə yaradır. Eyni email artıq istifadə olunursa, xəta qaytarır və mövcud hesabı dəyişdirmir. Hesab yaradıldıqdan sonra lokal `.env` faylından `ADMIN_PASSWORD` dəyərini çıxarın. Admin tokenini `POST /api/auth/login` ilə əldə edin.
 
 ## Sifariş API-si
 

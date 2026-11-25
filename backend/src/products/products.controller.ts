@@ -1,80 +1,92 @@
-import type { Request, Response } from 'express';
-import { findProduct, listProducts } from './products.service.js';
+import type { NextFunction, Request, Response } from 'express';
+import {
+  createProduct,
+  deleteProduct,
+  findProduct,
+  listProducts,
+  updateProduct,
+} from './products.service.js';
+import {
+  isProductId,
+  validateProduct,
+  validateProductList,
+} from './products.validation.js';
 
-const listParameters = new Set(['q', 'category', 'page', 'pageSize']);
-const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+type ProductRequest = Request<{ id: string }>;
 
-function isQueryText(value: unknown): value is string | undefined {
-  return (
-    value === undefined ||
-    (typeof value === 'string' && value.trim() !== '' && !value.includes('\0'))
-  );
+function productNotFound(response: Response) {
+  response.status(404).json({ message: 'Məhsul tapılmadı.' });
 }
 
-function parsePositiveInteger(value: unknown, defaultValue: number) {
-  if (value === undefined) return defaultValue;
-  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
-
-  const number = Number(value);
-  return Number.isSafeInteger(number) && number > 0 ? number : null;
-}
-
-export async function getProducts(request: Request, response: Response) {
-  const query = request.query;
-  const { q, category } = query;
-
-  if (Object.keys(query).some((key) => !listParameters.has(key))) {
-    response.status(400).json({
-      message: 'Yalnız q, category, page və pageSize parametrləri dəstəklənir.',
-    });
-    return;
-  }
-
-  if (!isQueryText(q) || !isQueryText(category)) {
-    response.status(400).json({
-      message: 'q və category boş olmayan tək mətn dəyəri olmalıdır.',
-    });
-    return;
-  }
-
-  const page = parsePositiveInteger(query.page, 1);
-  const pageSize = parsePositiveInteger(query.pageSize, 12);
-
-  if (pageSize === null || pageSize > 100) {
-    response
-      .status(400)
-      .json({ message: 'pageSize 1–100 aralığında tam ədəd olmalıdır.' });
-    return;
-  }
-
-  if (page === null || !Number.isSafeInteger((page - 1) * pageSize)) {
-    response.status(400).json({
-      message: 'page müsbət tam ədəd olmalı və səhifələmə həddini aşmamalıdır.',
-    });
-    return;
-  }
-
-  response.json(await listProducts({ q: q?.trim(), category, page, pageSize }));
-}
-
-export async function getProduct(
-  request: Request<{ id: string }>,
+export function checkProductId(
+  request: ProductRequest,
   response: Response,
+  next: NextFunction,
 ) {
-  const { id } = request.params;
-
-  if (!uuidPattern.test(id)) {
+  if (!isProductId(request.params.id)) {
     response
       .status(400)
       .json({ message: 'Məhsul ID-si UUID formatında olmalıdır.' });
     return;
   }
 
-  const product = await findProduct(id);
+  next();
+}
+
+export async function getProducts(request: Request, response: Response) {
+  const input = validateProductList(request.query);
+  if ('message' in input) {
+    response.status(400).json({ message: input.message });
+    return;
+  }
+
+  response.json(await listProducts(input.data));
+}
+
+export async function getProduct(request: ProductRequest, response: Response) {
+  const product = await findProduct(request.params.id);
   if (!product) {
-    response.status(404).json({ message: 'Məhsul tapılmadı.' });
+    productNotFound(response);
     return;
   }
 
   response.json(product);
+}
+
+export async function postProduct(request: Request, response: Response) {
+  const input = validateProduct(request.body);
+  if ('message' in input) {
+    response.status(400).json({ message: input.message });
+    return;
+  }
+
+  response.status(201).json(await createProduct(input.data));
+}
+
+export async function putProduct(request: ProductRequest, response: Response) {
+  const input = validateProduct(request.body);
+  if ('message' in input) {
+    response.status(400).json({ message: input.message });
+    return;
+  }
+
+  const product = await updateProduct(request.params.id, input.data);
+  if (!product) {
+    productNotFound(response);
+    return;
+  }
+
+  response.json(product);
+}
+
+export async function removeProduct(
+  request: ProductRequest,
+  response: Response,
+) {
+  if (!(await deleteProduct(request.params.id))) {
+    productNotFound(response);
+    return;
+  }
+
+  response.status(204).end();
 }

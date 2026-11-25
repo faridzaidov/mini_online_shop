@@ -8,6 +8,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "admin:create": "node --env-file-if-exists=.env --import tsx src/auth/create-admin.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

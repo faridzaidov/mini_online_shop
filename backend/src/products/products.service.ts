@@ -1,12 +1,9 @@
 import { Prisma, type Product } from '../../generated/prisma/client.js';
 import { getPrisma } from '../shared/prisma.js';
-
-interface ProductListOptions {
-  q?: string;
-  category?: string;
-  page: number;
-  pageSize: number;
-}
+import type {
+  ProductInput,
+  ProductListOptions,
+} from './products.validation.js';
 
 function serializeProduct(product: Product) {
   return { ...product, price: product.price.toFixed(2) };
@@ -17,6 +14,8 @@ export async function listProducts({
   category,
   page,
   pageSize,
+  sortBy,
+  sortOrder,
 }: ProductListOptions) {
   const prisma = getPrisma();
   const where: Prisma.ProductWhereInput = { category };
@@ -33,7 +32,7 @@ export async function listProducts({
     [
       prisma.product.findMany({
         where,
-        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -58,4 +57,21 @@ export async function listProducts({
 export async function findProduct(id: string) {
   const product = await getPrisma().product.findUnique({ where: { id } });
   return product ? serializeProduct(product) : null;
+}
+
+export async function createProduct(input: ProductInput) {
+  return serializeProduct(await getPrisma().product.create({ data: input }));
+}
+
+export async function updateProduct(id: string, input: ProductInput) {
+  const [product] = await getPrisma().product.updateManyAndReturn({
+    where: { id },
+    data: input,
+  });
+  return product ? serializeProduct(product) : null;
+}
+
+export async function deleteProduct(id: string) {
+  const { count } = await getPrisma().product.deleteMany({ where: { id } });
+  return count > 0;
 }
