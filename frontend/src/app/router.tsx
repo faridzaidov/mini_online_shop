@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Link,
   Outlet,
   redirect,
@@ -100,14 +101,27 @@ const registerRoute = createRoute({
   component: RegisterPage,
 });
 
+function requireSession() {
+  if (!useAuthStore.getState().session) {
+    throw redirect({ to: '/login', replace: true });
+  }
+}
+
 const cartRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/cart',
-  beforeLoad: () => {
-    if (!useAuthStore.getState().session)
-      throw redirect({ to: '/login', replace: true });
-  },
+  beforeLoad: requireSession,
   component: CartPage,
+});
+
+const checkoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/checkout',
+  beforeLoad: requireSession,
+  component: lazyRouteComponent(
+    () => import('../pages/checkout/page/checkout-page'),
+    'CheckoutPage',
+  ),
 });
 
 export const router = createRouter({
@@ -117,6 +131,7 @@ export const router = createRouter({
     loginRoute,
     registerRoute,
     cartRoute,
+    checkoutRoute,
   ]),
   parseSearch: parseCatalogSearch,
   stringifySearch: stringifySearchWith(JSON.stringify),

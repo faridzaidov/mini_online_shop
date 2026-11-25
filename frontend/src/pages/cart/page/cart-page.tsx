@@ -6,6 +6,7 @@ import {
   productPriceToCents,
 } from '../../../shared/products/product-price';
 import {
+  buttonClass,
   pageClass,
   pageTitleClass,
   priceClass,
@@ -67,6 +68,12 @@ export function CartPage() {
             >
               {formatPriceInCents(total)}
             </p>
+            <Link
+              to="/checkout"
+              className={`${buttonClass} mt-4 inline-flex w-full items-center justify-center`}
+            >
+              Sifarişə keç
+            </Link>
           </section>
         </div>
       )}

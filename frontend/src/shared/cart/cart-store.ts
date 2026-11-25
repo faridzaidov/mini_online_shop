@@ -25,6 +25,7 @@ interface CartState {
   ) => AddToCartResult;
   setQuantity: (userId: string, productId: string, quantity: number) => void;
   removeProduct: (userId: string, productId: string) => void;
+  clearCart: (userId: string) => void;
 }
 
 const emptyCart: readonly CartItem[] = [];
@@ -86,6 +87,12 @@ export const useCartStore = create<CartState>()(
             ),
           },
         })),
+      clearCart: (userId) =>
+        set(({ carts }) => {
+          const nextCarts = { ...carts };
+          delete nextCarts[userId];
+          return { carts: nextCarts };
+        }),
     }),
     { name: 'mini-magaza-cart', partialize: ({ carts }) => ({ carts }) },
   ),

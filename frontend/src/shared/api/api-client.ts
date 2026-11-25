@@ -12,20 +12,26 @@ export class ApiError extends Error {
 
 interface ApiOptions extends RequestInit {
   requiresAuth?: boolean;
+  expectedStatus?: number;
 }
 
 export async function apiRequest<T>(
   path: `/api/${string}`,
   options: ApiOptions = {},
 ): Promise<T> {
-  const { requiresAuth, ...init } = options;
+  const { requiresAuth, expectedStatus, ...init } = options;
   const token = useAuthStore.getState().session?.token;
   const headers = new Headers(init.headers);
 
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
   const response = await fetch(path, { ...init, headers });
-  if (response.ok) return response.json() as Promise<T>;
+  if (response.ok) {
+    if (expectedStatus !== undefined && response.status !== expectedStatus) {
+      throw new ApiError(response.status, 'Server gözlənilməz cavab qaytardı.');
+    }
+    return response.json() as Promise<T>;
+  }
 
   const auth = useAuthStore.getState();
   if (
