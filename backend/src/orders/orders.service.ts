@@ -1,5 +1,6 @@
 import { Prisma } from '../../generated/prisma/client.js';
 import { getPrisma } from '../shared/prisma.js';
+import { serializeOrderTotal } from './orders.serialization.js';
 import type { OrderInput } from './orders.validation.js';
 
 const orderItemsQuery = {
@@ -18,14 +19,9 @@ type OrderAmounts = Pick<
   'totalPrice' | 'items'
 >;
 
-function serializeOrder<T extends OrderAmounts>({
-  totalPrice,
-  items,
-  ...order
-}: T) {
+function serializeOrder<T extends OrderAmounts>({ items, ...order }: T) {
   return {
-    ...order,
-    totalPrice: totalPrice.toFixed(2),
+    ...serializeOrderTotal(order),
     items: items.map((item) => ({
       ...item,
       unitPrice: item.unitPrice.toFixed(2),

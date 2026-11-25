@@ -13,6 +13,10 @@ export interface OrderInput {
 const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const maxQuantity = 2_147_483_647;
 
+export function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && uuidPattern.test(value);
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -57,11 +61,7 @@ export function validateOrder(
 
   for (const [index, item] of body.items.entries()) {
     const position = index + 1;
-    if (
-      !isObject(item) ||
-      typeof item.productId !== 'string' ||
-      !uuidPattern.test(item.productId)
-    ) {
+    if (!isObject(item) || !isUuid(item.productId)) {
       return {
         message: `${position}-ci məhsulun productId dəyəri UUID olmalıdır.`,
       };

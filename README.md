@@ -123,6 +123,22 @@ Yanlış sorğu `400`, etibarsız və ya göndərilməmiş token `401`, mövcud 
 
 Hər sifarişdə `id`, `createdAt`, `status`, `totalPrice` və `items` sahələri var. Məhsul sətri `id`, `productId`, `productName`, `quantity` və `unitPrice` sahələrini qaytarır. Məhsul adı və vahid qiyməti sifariş anındakı dəyərlərdir. Məbləğlər `"49.90"` kimi iki onluq rəqəmli string-dir. Sifariş olmadıqda `{ "orders": [] }`, token olmadıqda və ya etibarsız olduqda `401` qaytarılır.
 
+### Admin sifariş API-si
+
+`GET /api/orders` və `PATCH /api/orders/:id/status` üçün `Authorization: Bearer <token>` və `ADMIN` rolu tələb olunur. Etibarsız və ya göndərilməmiş token `401`, adi istifadəçi `403` alır.
+
+| GET parametri | Qəbul edilən dəyər                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| `status`      | `pending`, `confirmed`, `delivered` və ya `cancelled`. Göndərilmədikdə bütün statuslar göstərilir. |
+| `page`        | Müsbət tam ədəd. Standart `1`-dir.                                                                 |
+| `pageSize`    | `1`–`100` aralığında tam ədəd. Standart `12`-dir.                                                  |
+| `sortBy`      | `createdAt`, `totalPrice` və ya `status`. Standart `createdAt`-dır.                                |
+| `sortOrder`   | `asc` və ya `desc`. Standart `desc`-dir.                                                           |
+
+GET sorğusu `200` və `{ orders, total, page, pageSize }` qaytarır. `total` filtrə uyğun sifarişlərin sayıdır. Status üzrə artan sıra `pending`, `confirmed`, `delivered`, `cancelled` ardıcıllığındadır. Eyni sıralama dəyərində ID üzrə azalan sıra tətbiq olunur. Hər sətirdə `id`, alıcının `name` sahəsi, `createdAt`, `status` və `totalPrice` olur. Məbləğ `"49.90"` kimi string-dir. Filtrə uyğun sifariş olmadıqda `orders` boş siyahıdır.
+
+PATCH sorğusu UUID və `{"status":"confirmed"}` kimi JSON gövdəsi qəbul edir. Cavab `200` və eyni sahələrlə `{ order }` obyektidir. Dəyişiklik yalnız `status` sahəsinə tətbiq olunur. Bütün dörd status qəbul edilir və stok dəyişmir. Yanlış parametrlər, ID və ya status `400`, tapılmayan sifariş `404` qaytarır.
+
 ## Kod yoxlamaları
 
 | Komanda                     | Təyinatı                                             |
