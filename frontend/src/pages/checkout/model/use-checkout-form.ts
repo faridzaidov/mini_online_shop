@@ -7,6 +7,7 @@ import {
 import { myOrdersQueryKey } from '../../my-orders/api/my-orders-api';
 import { useAuthStore } from '../../../shared/auth/auth-store';
 import { useCartStore } from '../../../shared/cart/cart-store';
+import { showToast } from '../../../shared/ui/toast';
 import { createOrder } from '../api/checkout-api';
 import { checkoutSchema, type CheckoutValues } from './checkout-schema';
 import type { CreatedOrder } from './checkout-types';
@@ -66,6 +67,7 @@ export function useCheckoutForm(
       if (draft?.userId === userId) draft = undefined;
       onCreated(order);
       cart.clearCart(userId);
+      showToast('Sifariş yaradıldı');
       void queryClient.invalidateQueries({
         queryKey: myOrdersQueryKey(userId),
         exact: true,
@@ -75,6 +77,8 @@ export function useCheckoutForm(
       void queryClient.invalidateQueries({
         predicate: ({ queryKey: [scope, id] }) =>
           scope === 'products' ||
+          scope === 'admin-products' ||
+          scope === 'admin-orders' ||
           (scope === 'product' &&
             typeof id === 'string' &&
             productIds.has(id.toLowerCase())),

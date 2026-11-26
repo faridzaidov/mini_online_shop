@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useAuthStore } from '../shared/auth/auth-store';
+import { Toast } from '../shared/ui/toast';
 import { router } from './router';
 
 const queryClient = new QueryClient();
@@ -27,6 +28,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider key={token ?? 'guest'} router={router} />
+      <Toast />
     </QueryClientProvider>
   );
 }

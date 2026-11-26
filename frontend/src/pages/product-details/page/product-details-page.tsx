@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ProductImage } from '../../../shared/products/product-image';
 import { formatProductPrice } from '../../../shared/products/product-price';
+import { Loader } from '../../../shared/ui/loader';
 import {
   buttonClass,
   pageClass,
@@ -24,9 +25,7 @@ export function ProductDetailsPage({ productId }: { productId: string }) {
   if (productQuery.isPending) {
     return (
       <main className={pageClass}>
-        <p className={`${statusClass} mb-4`} role="status">
-          Məhsul yüklənir…
-        </p>
+        <Loader label="Məhsul yüklənir…" />
       </main>
     );
   }

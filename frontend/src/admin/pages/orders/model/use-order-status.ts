@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError } from '../../../../shared/api/api-client';
+import { showToast } from '../../../../shared/ui/toast';
 import {
   adminOrdersQueryKey,
   updateOrderStatus,
@@ -46,6 +47,7 @@ export function useOrderStatus() {
           scope === 'product' ||
           scope === 'admin-products',
       });
+      showToast('Sifarişin statusu yeniləndi');
     },
     onError: (error) => {
       setError(

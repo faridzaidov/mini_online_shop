@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { Loader } from '../../../shared/ui/loader';
 import {
   buttonClass,
   pageClass,
@@ -75,9 +76,7 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
 
       <section aria-label="Məhsullar">
         {loading ? (
-          <div className={statusClass} role="status">
-            Məhsullar yüklənir…
-          </div>
+          <Loader label="Məhsullar yüklənir…" />
         ) : products.isError ? (
           <div className={statusClass} role="alert">
             <p>Məhsulları yükləmək mümkün olmadı.</p>

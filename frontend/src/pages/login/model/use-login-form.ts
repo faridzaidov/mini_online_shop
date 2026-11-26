@@ -2,6 +2,7 @@ import { revalidateLogic, useForm } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuthStore } from '../../../shared/auth/auth-store';
+import { showToast } from '../../../shared/ui/toast';
 import { login } from '../api/login-api';
 import { loginSchema } from './login-schema';
 
@@ -19,6 +20,7 @@ export function useLoginForm() {
       try {
         const session = await mutateAsync(value);
         useAuthStore.getState().setSession(session);
+        showToast('Hesaba giriş edildi');
       } catch {
         return;
       }

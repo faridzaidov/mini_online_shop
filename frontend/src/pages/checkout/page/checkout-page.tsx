@@ -29,7 +29,7 @@ export function CheckoutPage() {
       <h1 className={pageTitleClass}>Sifarişi tamamla</h1>
       {order ? (
         <section className={statusClass}>
-          <h2 role="status" className="text-xl font-semibold text-store-accent">
+          <h2 className="text-xl font-semibold text-store-accent">
             Sifariş yaradıldı
           </h2>
           <dl className="grid gap-2 wrap-anywhere">

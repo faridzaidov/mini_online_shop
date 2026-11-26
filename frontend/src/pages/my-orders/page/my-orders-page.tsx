@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useAuthStore } from '../../../shared/auth/auth-store';
 import { Button } from '../../../shared/ui/button';
+import { Loader } from '../../../shared/ui/loader';
 import {
   pageClass,
   pageTitleClass,
@@ -27,9 +28,7 @@ export function MyOrdersPage() {
     <main className={pageClass}>
       <h1 className={pageTitleClass}>Sifarişlərim</h1>
       {query.isPending ? (
-        <p className={statusClass} role="status">
-          Sifarişlər yüklənir…
-        </p>
+        <Loader label="Sifarişlər yüklənir…" />
       ) : query.isError ? (
         <div className={statusClass} role="alert">
           <p>Sifarişləri yükləmək mümkün olmadı.</p>

@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import type { Product } from '../../../../shared/products/product';
 import { Button } from '../../../../shared/ui/button';
+import { Loader } from '../../../../shared/ui/loader';
 import { Pagination } from '../../../../shared/ui/pagination';
+import { showToast } from '../../../../shared/ui/toast';
 import {
   pageClass,
   pageTitleClass,
@@ -18,7 +20,6 @@ type ProductDialogState =
 export function AdminProductsPage() {
   const { query, sorting, onSortingChange, setPage } = useAdminProducts();
   const [dialog, setDialog] = useState<ProductDialogState | null>(null);
-  const [notice, setNotice] = useState('');
   const openEdit = useCallback(
     (product: Product) => setDialog({ kind: 'edit', product }),
     [],
@@ -31,7 +32,7 @@ export function AdminProductsPage() {
 
   function onSuccess(message: string) {
     dismiss();
-    setNotice(message);
+    showToast(message);
   }
 
   return (
@@ -42,16 +43,8 @@ export function AdminProductsPage() {
           Məhsul əlavə et
         </Button>
       </div>
-      <p
-        role="status"
-        className="empty:hidden mb-4 font-semibold text-store-accent"
-      >
-        {notice}
-      </p>
       {query.isPending ? (
-        <p role="status" className={statusClass}>
-          Məhsullar yüklənir…
-        </p>
+        <Loader label="Məhsullar yüklənir…" />
       ) : query.isError ? (
         <div role="alert" className={statusClass}>
           <p>Məhsulları yükləmək mümkün olmadı.</p>

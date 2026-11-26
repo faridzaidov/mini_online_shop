@@ -93,6 +93,7 @@ export function OrdersTable({
     [pendingStatuses, onStatusChange],
   );
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table v8 exposes mutable state through this instance.
   const table = useReactTable({
     columns,
     data: data.orders,

@@ -1,4 +1,5 @@
 import { Button } from '../../../../shared/ui/button';
+import { Loader } from '../../../../shared/ui/loader';
 import { Pagination } from '../../../../shared/ui/pagination';
 import {
   focusClass,
@@ -40,9 +41,7 @@ export function AdminOrdersPage() {
         </p>
       )}
       {query.isPending ? (
-        <p role="status" className={statusClass}>
-          Sifarişlər yüklənir…
-        </p>
+        <Loader label="Sifarişlər yüklənir…" />
       ) : query.isError ? (
         <div role="alert" className={statusClass}>
           <p>Sifarişləri yükləmək mümkün olmadı.</p>

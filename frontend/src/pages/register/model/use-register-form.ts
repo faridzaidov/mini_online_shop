@@ -1,6 +1,7 @@
 import { revalidateLogic, useForm } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { showToast } from '../../../shared/ui/toast';
 import { register } from '../api/register-api';
 import { registerSchema } from './register-schema';
 
@@ -17,6 +18,7 @@ export function useRegisterForm() {
     onSubmit: async ({ value }) => {
       try {
         await mutateAsync(value);
+        showToast('Qeydiyyat tamamlandı');
       } catch {
         return;
       }
