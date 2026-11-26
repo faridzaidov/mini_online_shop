@@ -9,6 +9,7 @@ const orderItemsQuery = {
     id: true,
     productId: true,
     productName: true,
+    imageUrl: true,
     quantity: true,
     unitPrice: true,
   },
@@ -57,7 +58,7 @@ export async function createOrder(
         const [product] = await transaction.product.updateManyAndReturn({
           where: { id: productId, stock: { gte: quantity } },
           data: { stock: { decrement: quantity } },
-          select: { name: true, price: true },
+          select: { name: true, price: true, imageUrl: true },
         });
 
         if (!product) {
@@ -79,6 +80,7 @@ export async function createOrder(
         orderItems.push({
           productId,
           productName: product.name,
+          imageUrl: product.imageUrl,
           quantity,
           unitPrice: product.price,
         });

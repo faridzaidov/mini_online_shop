@@ -1,5 +1,4 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useLocation } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import {
   buttonClass,
@@ -17,24 +16,30 @@ interface CatalogPageProps {
   onSearchChange: (search: CatalogSearch) => void;
 }
 
+const searchDebounceMs = 700;
+
 export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
   const { q, category, page = 1 } = search;
-  const location = useLocation();
-  const [draft, setDraft] = useState({ location, q, value: q ?? '' });
+  const [draft, setDraft] = useState({ search, category, value: q ?? '' });
 
-  if (draft.location !== location || draft.q !== q) {
-    setDraft({ location, q, value: q ?? '' });
+  if (
+    draft.search.q !== q ||
+    draft.search.category !== category ||
+    draft.search.page !== search.page
+  ) {
+    setDraft({ search, category, value: q ?? '' });
   }
 
-  const term = draft.value.trim() || undefined;
+  const { value, category: draftCategory } = draft;
+  const term = value.trim() || undefined;
+  const filtersPending = term !== q || draftCategory !== category;
   useEffect(() => {
-    if (term === q) return;
-    const timeout = window.setTimeout(
-      () => onSearchChange({ q: term, category }),
-      300,
-    );
+    if (!filtersPending) return;
+    const timeout = window.setTimeout(() => {
+      onSearchChange({ q: value.trim() || undefined, category: draftCategory });
+    }, searchDebounceMs);
     return () => window.clearTimeout(timeout);
-  }, [term, q, category, onSearchChange]);
+  }, [filtersPending, value, draftCategory, onSearchChange]);
 
   const products = useQuery({
     queryKey: ['products', { q, category, page }],
@@ -54,12 +59,18 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
 
       <CatalogFilters
         query={draft.value}
-        category={category}
+        category={draftCategory}
         categories={categories}
         onQueryChange={(value) =>
-          setDraft({ location, q, value: value.replaceAll('\0', '') })
+          setDraft((draft) => ({ ...draft, value: value.replaceAll('\0', '') }))
         }
-        onCategoryChange={(category) => onSearchChange({ q: term, category })}
+        onCategoryChange={(nextCategory) => {
+          if (term === q) {
+            onSearchChange({ q, category: nextCategory });
+          } else {
+            setDraft((draft) => ({ ...draft, category: nextCategory }));
+          }
+        }}
       />
 
       <section aria-label="Məhsullar">
@@ -82,7 +93,7 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
           results && (
             <CatalogResults
               results={results}
-              paginationDisabled={term !== q}
+              paginationDisabled={filtersPending}
               onPageChange={(next) =>
                 onSearchChange({
                   q,

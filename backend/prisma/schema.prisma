@@ -63,6 +63,7 @@ model OrderItem {
   // Historical snapshot. The product may be deleted after the order is placed.
   productId   String  @db.Uuid
   productName String  @db.VarChar(100)
+  imageUrl    String?
   quantity    Int
   unitPrice   Decimal @db.Decimal(12, 2)
   order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)

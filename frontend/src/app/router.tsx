@@ -99,6 +99,11 @@ const productRoute = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => storeRoute,
   path: '/login',
+  beforeLoad: () => {
+    if (useAuthStore.getState().session) {
+      throw redirect({ to: '/', replace: true });
+    }
+  },
   component: LoginPage,
 });
 const registerRoute = createRoute({

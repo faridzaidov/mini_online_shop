@@ -4,6 +4,7 @@ interface OrderItem {
   id: string;
   productId: string;
   productName: string;
+  imageUrl: string | null;
   quantity: number;
   unitPrice: string;
 }

@@ -121,7 +121,7 @@ Yanlış sorğu `400`, etibarsız və ya göndərilməmiş token `401`, mövcud 
 
 `GET /api/orders/my` üçün `Authorization: Bearer <token>` başlığını göndərin. Endpoint daxil olmuş istifadəçinin sifarişlərini `200` və `{ "orders": [...] }` formatında qaytarır. Sifarişlər `createdAt` üzrə yenidən köhnəyə, tarix eyni olduqda isə `id` üzrə azalan sırada verilir.
 
-Hər sifarişdə `id`, `createdAt`, `status`, `totalPrice` və `items` sahələri var. Məhsul sətri `id`, `productId`, `productName`, `quantity` və `unitPrice` sahələrini qaytarır. Məhsul adı və vahid qiyməti sifariş anındakı dəyərlərdir. Məbləğlər `"49.90"` kimi iki onluq rəqəmli string-dir. Sifariş olmadıqda `{ "orders": [] }`, token olmadıqda və ya etibarsız olduqda `401` qaytarılır.
+Hər sifarişdə `id`, `createdAt`, `status`, `totalPrice` və `items` sahələri var. Məhsul sətri `id`, `productId`, `productName`, `imageUrl`, `quantity` və `unitPrice` sahələrini qaytarır. Məhsul adı, şəkil ünvanı və vahid qiyməti sifariş anında saxlanılır. Köhnə sifarişlər üçün migrasiya kataloqda qalan məhsulların şəkil ünvanlarını əlavə edir. Şəkil ünvanı tapılmayanda `imageUrl` dəyəri `null` olur. Məbləğlər `"49.90"` kimi iki onluq rəqəmli string-dir. Sifariş olmadıqda `{ "orders": [] }`, token olmadıqda və ya etibarsız olduqda `401` qaytarılır.
 
 ### Admin sifariş API-si
 

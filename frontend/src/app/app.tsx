@@ -5,16 +5,17 @@ import { router } from './router';
 
 const queryClient = new QueryClient();
 useAuthStore.subscribe((current, previous) => {
-  if (current.session?.token !== previous.session?.token) queryClient.clear();
+  if (current.session?.token === previous.session?.token) return;
+
+  queryClient.clear();
   if (
-    previous.session &&
-    !current.session &&
     router.state.matches.some(
       ({ routeId }) =>
         routeId === '/store/cart' ||
         routeId === '/store/checkout' ||
         routeId === '/store/orders/my' ||
-        routeId === '/admin',
+        routeId === '/admin' ||
+        (routeId === '/store/login' && Boolean(current.session)),
     )
   ) {
     void router.invalidate();
