@@ -137,7 +137,7 @@ Hər sifarişdə `id`, `createdAt`, `status`, `totalPrice` və `items` sahələr
 
 GET sorğusu `200` və `{ orders, total, page, pageSize }` qaytarır. `total` filtrə uyğun sifarişlərin sayıdır. Status üzrə artan sıra `pending`, `confirmed`, `delivered`, `cancelled` ardıcıllığındadır. Eyni sıralama dəyərində ID üzrə azalan sıra tətbiq olunur. Hər sətirdə `id`, alıcının `name` sahəsi, `createdAt`, `status` və `totalPrice` olur. Məbləğ `"49.90"` kimi string-dir. Filtrə uyğun sifariş olmadıqda `orders` boş siyahıdır.
 
-PATCH sorğusu UUID və `{"status":"confirmed"}` kimi JSON gövdəsi qəbul edir. Cavab `200` və eyni sahələrlə `{ order }` obyektidir. Dəyişiklik yalnız `status` sahəsinə tətbiq olunur. Bütün dörd status qəbul edilir və stok dəyişmir. Yanlış parametrlər, ID və ya status `400`, tapılmayan sifariş `404` qaytarır.
+PATCH sorğusu UUID və `{"status":"confirmed"}` kimi JSON gövdəsi qəbul edir. Cavab `200` və eyni sahələrlə `{ order }` obyektidir. `cancelled` statusuna keçəndə mövcud məhsulların sayı stoka qaytarılır. Sifariş yenidən aktivləşdiriləndə həmin say stokdan çıxılır. Eyni status təkrar göndərildikdə stok dəyişmir. Yanlış parametrlər, ID və ya status `400`, tapılmayan sifariş `404` qaytarır. Stok dəyişikliyi mümkün olmadıqda `409` qaytarılır və sifarişin statusu ilə stok əvvəlki vəziyyətdə qalır. `20261126000000_restore_cancelled_order_stock` migrasiyası əvvəl ləğv olunmuş sifarişlərin məhsullarını stoka qaytarır.
 
 ## Kod yoxlamaları
 

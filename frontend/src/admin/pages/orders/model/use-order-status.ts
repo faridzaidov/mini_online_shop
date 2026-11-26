@@ -40,6 +40,12 @@ export function useOrderStatus() {
           },
       );
       void queryClient.invalidateQueries({ queryKey: ['my-orders'] });
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey: [scope] }) =>
+          scope === 'products' ||
+          scope === 'product' ||
+          scope === 'admin-products',
+      });
     },
     onError: (error) => {
       setError(

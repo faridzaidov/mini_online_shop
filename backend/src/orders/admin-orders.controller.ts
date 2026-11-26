@@ -4,6 +4,7 @@ import {
   validateAdminOrderList,
   validateOrderStatusUpdate,
 } from './admin-orders.validation.js';
+import { OrderProductError } from './orders.service.js';
 
 export async function getOrders(request: Request, response: Response) {
   const input = validateAdminOrderList(request.query);
@@ -25,11 +26,22 @@ export async function patchOrderStatus(
     return;
   }
 
-  const order = await updateOrderStatus(input.data.id, input.data.status);
-  if (!order) {
-    response.status(404).json({ message: 'Sifariş tapılmadı.' });
-    return;
-  }
+  try {
+    const order = await updateOrderStatus(input.data.id, input.data.status);
+    if (!order) {
+      response.status(404).json({ message: 'Sifariş tapılmadı.' });
+      return;
+    }
 
-  response.json({ order });
+    response.json({ order });
+  } catch (error) {
+    if (error instanceof OrderProductError) {
+      response
+        .status(error.status)
+        .json({ message: error.message, productId: error.productId });
+      return;
+    }
+
+    throw error;
+  }
 }
