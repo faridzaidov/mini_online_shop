@@ -3,12 +3,19 @@ import {
   formatProductPrice,
   productPriceToCents,
 } from '../../../shared/products/product-price';
-import { focusClass, priceClass } from '../../../shared/ui/ui-classes';
+import {
+  badgeClass,
+  focusClass,
+  priceClass,
+} from '../../../shared/ui/ui-classes';
 import type { MyOrder, OrderStatus } from '../model/my-orders-types';
 
 const dateFormat = new Intl.DateTimeFormat('az-AZ', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
 });
 
 const badges: Record<OrderStatus, { label: string; color: string }> = {
@@ -22,9 +29,9 @@ export function OrderCard({ order }: { order: MyOrder }) {
   const badge = badges[order.status];
 
   return (
-    <details className="group rounded-2xl border border-store-line bg-white">
+    <details className="group rounded-xl border border-store-line bg-white shadow-sm">
       <summary
-        className={`${focusClass} grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-2xl p-4 outline-offset-2 sm:p-5 [&::-webkit-details-marker]:hidden`}
+        className={`${focusClass} flex cursor-pointer items-start justify-between gap-3 rounded-xl p-4 outline-offset-2 sm:p-5 [&::-webkit-details-marker]:hidden`}
       >
         <div className="min-w-0">
           <span className="block text-xs font-semibold text-store-muted">
@@ -40,12 +47,8 @@ export function OrderCard({ order }: { order: MyOrder }) {
             {dateFormat.format(new Date(order.createdAt))}
           </time>
         </div>
-        <div className="grid justify-items-end gap-2 text-right">
-          <span
-            className={`${badge.color} rounded-full px-2.5 py-1 text-xs font-semibold`}
-          >
-            {badge.label}
-          </span>
+        <div className="grid shrink-0 justify-items-end gap-2 text-right">
+          <span className={`${badgeClass} ${badge.color}`}>{badge.label}</span>
           <span className={`${priceClass} text-sm`}>
             {formatPriceInCents(productPriceToCents(order.totalPrice))}
           </span>
@@ -67,11 +70,11 @@ export function OrderCard({ order }: { order: MyOrder }) {
         {order.items.map((item) => (
           <li
             key={item.id}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 py-3 text-sm"
+            className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3 text-sm"
           >
             <p className="font-semibold wrap-anywhere">{item.productName}</p>
             <p className="text-right text-store-muted">{item.quantity} ədəd</p>
-            <p className="col-span-2 text-store-muted">
+            <p className="w-full text-store-muted">
               Vahid qiyməti{' '}
               <span className={priceClass}>
                 {formatProductPrice(item.unitPrice)}

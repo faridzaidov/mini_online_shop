@@ -13,7 +13,7 @@ export function QuantityPicker({
 }: QuantityPickerProps) {
   return (
     <fieldset className="mb-4 min-w-0" disabled={stock === 0}>
-      <legend className="mb-1.5 font-[650]">Miqdar</legend>
+      <legend className="mb-1.5 font-semibold">Miqdar</legend>
       <div className="flex items-center gap-2">
         <Button
           className="min-w-11"

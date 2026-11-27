@@ -1,15 +1,18 @@
-export const containerClass = 'mx-auto w-[calc(100%_-_2rem)] max-w-[70rem]';
-export const pageClass = `${containerClass} py-[clamp(2rem,5vw,4.25rem)]`;
-export const titleClass =
-  'font-display font-normal leading-[1.07] tracking-[-0.045em]';
-export const pageTitleClass = `${titleClass} mb-6 text-[length:clamp(2.25rem,6vw,4.5rem)]`;
+export const containerClass = 'mx-auto w-full max-w-6xl px-4';
+export const pageClass = `${containerClass} py-7 sm:py-10 lg:py-12`;
+export const titleClass = 'font-display font-bold leading-tight tracking-tight';
+export const pageTitleClass = `${titleClass} mb-6 text-3xl md:text-4xl lg:text-[44px]`;
 
 export const focusClass =
   'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus';
 export const headerLinkClass =
-  'text-store-wordmark focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus-light';
-export const textLinkClass = `${focusClass} text-store-accent underline underline-offset-[0.2em]`;
-export const buttonClass = `${focusClass} min-h-11 cursor-pointer rounded-lg border border-transparent bg-store-accent px-3.5 py-2 text-sm/[1.5] font-[650] text-white enabled:hover:bg-store-deep disabled:cursor-default disabled:border-store-disabled-border disabled:bg-store-disabled disabled:text-store-disabled-ink`;
+  'text-store-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus';
+export const textLinkClass = `${focusClass} text-store-accent underline underline-offset-4`;
+export const buttonClass = `${focusClass} min-h-11 cursor-pointer rounded-lg border border-transparent bg-store-accent px-3.5 py-2 text-sm leading-5 font-semibold text-white enabled:hover:bg-store-deep disabled:cursor-default disabled:border-store-disabled-border disabled:bg-store-disabled disabled:text-store-disabled-ink`;
 export const statusClass =
-  'mt-6 grid min-h-40 content-center justify-items-center gap-3 rounded-[0.875rem] border border-store-line bg-white p-5 text-center';
-export const priceClass = 'font-[750] text-store-accent tabular-nums';
+  'mt-5 grid min-h-40 content-center justify-items-center gap-3 rounded-xl border border-store-line bg-white p-6 text-center text-store-muted';
+export const priceClass = 'font-bold text-store-ink tabular-nums';
+export const surfaceClass =
+  'rounded-xl border border-store-line bg-white shadow-sm';
+export const badgeClass =
+  'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold';

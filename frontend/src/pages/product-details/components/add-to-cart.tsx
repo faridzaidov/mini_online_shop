@@ -34,7 +34,11 @@ export function AddToCart({ product }: { product: Product }) {
         stock={product.stock}
         onChange={setSelected}
       />
-      <Button disabled={product.stock === 0} onClick={handleAdd}>
+      <Button
+        className="w-full sm:w-auto"
+        disabled={product.stock === 0}
+        onClick={handleAdd}
+      >
         Səbətə əlavə et
       </Button>
       <div role="status">

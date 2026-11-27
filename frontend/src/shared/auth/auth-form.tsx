@@ -22,8 +22,8 @@ export function AuthForm({
 }: AuthFormProps) {
   return (
     <main className={pageClass}>
-      <div className="mx-auto max-w-md rounded-2xl border border-store-line bg-white p-5 sm:p-8">
-        <h1 className={`${titleClass} mb-6 text-4xl/[1.07]`}>{title}</h1>
+      <div className="mx-auto max-w-md rounded-xl border border-store-line bg-white p-5 shadow-sm sm:p-8">
+        <h1 className={`${titleClass} mb-6 text-3xl`}>{title}</h1>
         <form
           className="grid gap-4"
           noValidate

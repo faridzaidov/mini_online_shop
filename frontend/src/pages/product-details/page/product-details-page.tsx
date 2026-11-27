@@ -4,6 +4,7 @@ import { ProductImage } from '../../../shared/products/product-image';
 import { formatProductPrice } from '../../../shared/products/product-price';
 import { Loader } from '../../../shared/ui/loader';
 import {
+  badgeClass,
   buttonClass,
   pageClass,
   pageTitleClass,
@@ -67,25 +68,23 @@ export function ProductDetailsPage({ productId }: { productId: string }) {
       <Link to="/" className={textLinkClass}>
         Kataloqa qayıt
       </Link>
-      <div className="mt-5 grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)] items-start gap-[clamp(1.25rem,4vw,3.5rem)] [@media(max-width:36rem)]:grid-cols-1">
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 md:gap-10">
         <ProductImage
           imageUrl={product.imageUrl}
           name={product.name}
-          className="overflow-hidden rounded-[0.875rem] border border-store-line"
+          className="overflow-hidden rounded-xl border border-store-line bg-white max-sm:h-64"
         />
         <div className="wrap-anywhere">
-          <h1
-            className={`${titleClass} mb-3 text-[length:clamp(2.25rem,5vw,3.5rem)]`}
-          >
+          <h1 className={`${titleClass} mb-3 text-3xl lg:text-[44px]`}>
             {product.name}
           </h1>
-          <p className={`${priceClass} text-2xl/[1.5]`}>
+          <p className={`${priceClass} text-2xl leading-9`}>
             {formatProductPrice(product.price)}
           </p>
           {product.description && (
             <p className="my-4 whitespace-pre-line">{product.description}</p>
           )}
-          <p className="my-4 font-[650] text-store-muted">
+          <p className={`${badgeClass} my-4 bg-store-filters text-store-muted`}>
             {product.stock === 0
               ? 'Stokda yoxdur'
               : `Stokda ${product.stock} ədəd var`}

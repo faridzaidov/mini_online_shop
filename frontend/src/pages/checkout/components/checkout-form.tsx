@@ -17,7 +17,7 @@ export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
 
   return (
     <section
-      className="rounded-2xl border border-store-line bg-white p-5 sm:p-6"
+      className="rounded-xl border border-store-line bg-white p-5 shadow-sm sm:p-6 lg:col-span-2 lg:col-start-1 lg:row-start-1"
       aria-labelledby="checkout-form"
     >
       <h2 id="checkout-form" className="mb-4 text-lg font-semibold">
@@ -80,7 +80,7 @@ export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
           <Button
             type="submit"
             disabled={pending}
-            className="mt-1 justify-self-start"
+            className="mt-1 w-full sm:w-auto sm:justify-self-start"
           >
             {pending ? 'Sifariş göndərilir…' : 'Sifarişi təsdiqlə'}
           </Button>

@@ -14,7 +14,7 @@ export function CheckoutSummary({ items }: { items: readonly CartItem[] }) {
 
   return (
     <section
-      className="rounded-2xl border border-store-line bg-store-filters p-5"
+      className="rounded-xl border border-store-line bg-white p-5 shadow-sm lg:col-start-3 lg:row-start-1"
       aria-labelledby="checkout-summary"
     >
       <h2 id="checkout-summary" className="text-lg font-semibold">

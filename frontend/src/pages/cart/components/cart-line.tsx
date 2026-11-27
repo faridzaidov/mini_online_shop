@@ -23,15 +23,15 @@ export function CartLine({
   onRemove,
 }: CartLineProps) {
   return (
-    <article className="grid gap-4 rounded-2xl border border-store-line bg-white p-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start">
+    <article className="flex items-start gap-4 rounded-xl border border-store-line bg-white p-4">
       <ProductImage
         imageUrl={item.imageUrl}
         name={item.name}
         loading="lazy"
-        className="overflow-hidden rounded-xl"
+        className="size-22 shrink-0 overflow-hidden rounded-lg sm:size-28"
       />
-      <div className="wrap-anywhere">
-        <h2 className="text-lg font-semibold">
+      <div className="min-w-0 wrap-anywhere">
+        <h2 className="text-base font-semibold">
           <Link
             to="/products/$productId"
             params={{ productId: item.id }}
@@ -40,7 +40,7 @@ export function CartLine({
             {item.name}
           </Link>
         </h2>
-        <dl className="my-3 flex flex-wrap gap-x-6 gap-y-2">
+        <dl className="my-3 flex flex-wrap gap-x-5 gap-y-2">
           <div>
             <dt className="text-sm text-store-muted">Vahid qiyməti</dt>
             <dd className={priceClass}>{formatProductPrice(item.price)}</dd>
@@ -60,7 +60,11 @@ export function CartLine({
             Stok limiti: {item.stock} ədəd
           </p>
         )}
-        <Button onClick={onRemove} aria-label={`${item.name} məhsulunu sil`}>
+        <Button
+          onClick={onRemove}
+          aria-label={`${item.name} məhsulunu sil`}
+          className="!bg-white !text-store-accent ring-1 ring-inset ring-store-line hover:!bg-store-filters"
+        >
           Sil
         </Button>
       </div>

@@ -91,7 +91,12 @@ export function ProductForm({
             <Button type="submit" disabled={isPending}>
               {isPending ? 'Saxlanılır…' : 'Saxla'}
             </Button>
-            <Button onClick={onDismiss}>Ləğv et</Button>
+            <Button
+              className="!bg-white !text-store-accent ring-1 ring-inset ring-store-line hover:!bg-store-filters"
+              onClick={onDismiss}
+            >
+              Ləğv et
+            </Button>
           </div>
         </fieldset>
       </form>

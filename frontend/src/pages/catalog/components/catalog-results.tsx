@@ -19,14 +19,14 @@ export function CatalogResults({
   return (
     <>
       <p
-        className="mt-6 mb-3 text-sm/[1.5] font-[650] text-store-muted"
+        className="mt-6 mb-3 text-sm leading-5 font-semibold text-store-muted"
         role="status"
       >
         {total} məhsul
       </p>
       {items.length ? (
         <ul
-          className="grid grid-cols-1 gap-5 [@media(36rem<width<=56rem)]:grid-cols-2 [@media(width>56rem)]:grid-cols-3"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           role="list"
         >
           {items.map((product) => (

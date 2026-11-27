@@ -19,11 +19,11 @@ export function ProductImage({
 
   return (
     <div
-      className={`relative grid aspect-3/2 place-items-center bg-store-image text-sm/[1.5] text-store-muted ${className}`}
+      className={`relative grid aspect-3/2 place-items-center bg-store-image text-sm leading-5 text-store-muted ${className}`}
     >
       {imageUrl && failedImage !== imageUrl ? (
         <img
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full object-contain p-3"
           src={imageUrl}
           alt={name}
           loading={loading}

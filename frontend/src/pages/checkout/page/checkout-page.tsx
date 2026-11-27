@@ -54,9 +54,9 @@ export function CheckoutPage() {
           </div>
         </section>
       ) : items.length ? (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <CheckoutForm userId={userId} onCreated={setOrder} />
+        <div className="grid items-start gap-5 lg:grid-cols-3">
           <CheckoutSummary items={items} />
+          <CheckoutForm userId={userId} onCreated={setOrder} />
         </div>
       ) : (
         <div className={statusClass}>

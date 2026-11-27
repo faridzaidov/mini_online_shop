@@ -40,8 +40,8 @@ export function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <ul className="grid gap-4" role="list">
+        <div className="grid items-start gap-5 lg:grid-cols-3">
+          <ul className="grid gap-4 lg:col-span-2" role="list">
             {lines.map(({ item, subtotal }) => (
               <li key={item.id}>
                 <CartLine
@@ -56,7 +56,7 @@ export function CartPage() {
             ))}
           </ul>
           <section
-            className="rounded-2xl border border-store-line bg-store-filters p-5"
+            className="rounded-xl border border-store-line bg-white p-5 shadow-sm"
             aria-labelledby="cart-total"
           >
             <h2 id="cart-total" className="text-lg font-semibold">

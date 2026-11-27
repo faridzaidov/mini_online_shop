@@ -8,8 +8,8 @@ interface CatalogFiltersProps {
   onCategoryChange: (category: string | undefined) => void;
 }
 
-const labelClass = 'grid min-w-0 gap-1.5 text-sm/[1.5] font-[650]';
-const fieldClass = `${focusClass} min-h-[2.875rem] w-full min-w-0 rounded-lg border border-store-field bg-white px-3 py-2.5 text-base/[1.5] font-normal text-store-ink`;
+const labelClass = 'grid min-w-0 gap-1.5 text-sm leading-5 font-semibold';
+const fieldClass = `${focusClass} min-h-11 w-full min-w-0 rounded-lg border border-store-field bg-white px-3 py-2 text-base leading-6 font-normal text-store-ink`;
 
 export function CatalogFilters({
   query,
@@ -20,14 +20,14 @@ export function CatalogFilters({
 }: CatalogFiltersProps) {
   return (
     <div
-      className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 rounded-2xl border border-store-line bg-store-filters p-5 [@media(max-width:36rem)]:grid-cols-1 [@media(max-width:36rem)]:p-4"
+      className="grid grid-cols-1 gap-3 rounded-xl border border-store-line bg-white p-4 shadow-sm sm:grid-cols-3"
       role="search"
       aria-label="Məhsul filtrləri"
     >
-      <label className={labelClass}>
+      <label className={`${labelClass} sm:col-span-2`}>
         Məhsul axtarışı
         <input
-          className={`${fieldClass} placeholder:text-[#757575]`}
+          className={`${fieldClass} placeholder:text-store-muted`}
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}

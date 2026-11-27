@@ -35,7 +35,11 @@ export function ProductDelete({
         <strong>{product.name}</strong> məhsulunu silmək istəyirsiniz?
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button disabled={isPending} onClick={onDismiss}>
+        <Button
+          className="!bg-white !text-store-accent ring-1 ring-inset ring-store-line hover:!bg-store-filters"
+          disabled={isPending}
+          onClick={onDismiss}
+        >
           Ləğv et
         </Button>
         <Button disabled={isPending} onClick={() => void confirm()}>

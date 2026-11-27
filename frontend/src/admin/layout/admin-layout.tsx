@@ -1,49 +1,86 @@
 import { Link, Outlet } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useAuthStore } from '../../shared/auth/auth-store';
 import { Button } from '../../shared/ui/button';
 import { containerClass, headerLinkClass } from '../../shared/ui/ui-classes';
 
-const adminLinkClass = `${headerLinkClass} hover:underline`;
+const navLinkClass = `${headerLinkClass} inline-flex min-h-11 items-center hover:text-store-accent`;
 
 export function AdminLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const clearSession = useAuthStore((state) => state.clearSession);
+  const closeMenu = () => setMenuOpen(false);
+  const links = (
+    <>
+      <Link
+        to="/admin/products"
+        onClick={closeMenu}
+        className={navLinkClass}
+        activeProps={{
+          className: 'font-bold text-store-accent underline underline-offset-4',
+        }}
+      >
+        Məhsullar
+      </Link>
+      <Link
+        to="/admin/orders"
+        onClick={closeMenu}
+        className={navLinkClass}
+        activeProps={{
+          className: 'font-bold text-store-accent underline underline-offset-4',
+        }}
+      >
+        Sifarişlər
+      </Link>
+      <Link to="/" onClick={closeMenu} className={navLinkClass}>
+        Mağazaya qayıt
+      </Link>
+      <Button
+        onClick={() => {
+          closeMenu();
+          clearSession();
+        }}
+      >
+        Çıxış
+      </Button>
+    </>
+  );
 
   return (
     <>
-      <header className="bg-store-deep py-4 text-store-wordmark">
+      <header className="border-b border-store-line bg-white">
         <div
-          className={`${containerClass} flex flex-wrap items-center justify-between gap-3`}
+          className={`${containerClass} flex min-h-16 items-center justify-between gap-4`}
         >
-          <span className="font-[720]">Admin paneli</span>
+          <span className="text-lg font-extrabold tracking-tight">
+            Admin paneli
+          </span>
           <nav
             aria-label="Admin paneli"
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold"
+            className="hidden items-center gap-6 text-sm font-semibold md:flex"
           >
-            <Link
-              to="/admin/products"
-              className={adminLinkClass}
-              activeProps={{ className: 'underline underline-offset-4' }}
-            >
-              Məhsullar
-            </Link>
-            <Link
-              to="/admin/orders"
-              className={adminLinkClass}
-              activeProps={{ className: 'underline underline-offset-4' }}
-            >
-              Sifarişlər
-            </Link>
-            <Link to="/" className={adminLinkClass}>
-              Mağazaya qayıt
-            </Link>
-            <Button
-              onClick={clearSession}
-              className="focus-visible:outline-store-focus-light"
-            >
-              Çıxış
-            </Button>
+            {links}
           </nav>
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Menyunu bağla' : 'Menyunu aç'}
+            aria-expanded={menuOpen}
+            aria-controls="admin-mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className={`${headerLinkClass} inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-store-line text-xl md:hidden`}
+          >
+            <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+          </button>
         </div>
+        {menuOpen && (
+          <nav
+            id="admin-mobile-menu"
+            aria-label="Mobil admin menyusu"
+            className={`${containerClass} grid justify-items-start gap-2 border-t border-store-line pb-4 text-sm font-semibold md:hidden`}
+          >
+            {links}
+          </nav>
+        )}
       </header>
       <Outlet />
     </>

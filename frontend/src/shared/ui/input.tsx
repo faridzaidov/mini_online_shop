@@ -13,7 +13,7 @@ export function Input({ label, error, ...props }: InputProps) {
 
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm/[1.5] font-[650]">
+      <label htmlFor={id} className="text-sm leading-5 font-semibold">
         {label}
       </label>
       <input
@@ -21,7 +21,7 @@ export function Input({ label, error, ...props }: InputProps) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`${focusClass} min-h-[2.875rem] w-full rounded-lg border border-store-field bg-white px-3 py-2.5 aria-invalid:border-red-800`}
+        className={`${focusClass} min-h-11 w-full rounded-lg border border-store-field bg-white px-3 py-2 text-base text-store-ink placeholder:text-store-muted aria-invalid:border-red-800`}
       />
       {error && (
         <p id={errorId} className="text-sm text-red-800">

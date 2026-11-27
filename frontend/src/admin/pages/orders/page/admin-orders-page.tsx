@@ -20,7 +20,7 @@ export function AdminOrdersPage() {
   return (
     <main className={pageClass}>
       <h1 className={pageTitleClass}>Sifarişlər</h1>
-      <label className="mb-4 grid w-fit gap-1.5 text-sm font-semibold">
+      <label className="mb-4 grid w-full gap-1.5 text-sm font-semibold sm:w-fit">
         Status filtri
         <select
           className={`${focusClass} min-h-11 rounded-lg border border-store-field bg-white px-3 py-2`}

@@ -22,7 +22,7 @@ export function Pagination({
 
   return (
     <nav
-      className="mt-6 flex flex-wrap items-center justify-center gap-3 tabular-nums"
+      className="mt-7 flex flex-wrap items-center justify-center gap-3 text-sm tabular-nums"
       aria-label={ariaLabel}
     >
       <button
