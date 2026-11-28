@@ -44,7 +44,6 @@ export async function createOrder(
   userId: string,
   { items, ...buyer }: OrderInput,
 ) {
-  // Lock products in the same order even when callers supply items in a different order.
   const sortedItems = [...items].sort((a, b) =>
     a.productId.localeCompare(b.productId),
   );

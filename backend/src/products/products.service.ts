@@ -21,7 +21,6 @@ export async function listProducts({
   const where: Prisma.ProductWhereInput = { category };
 
   if (q !== undefined) {
-    // Treat PostgreSQL LIKE pattern characters as literal search text.
     where.name = {
       contains: q.replace(/[\\%_]/g, '\\$&'),
       mode: 'insensitive',

@@ -44,7 +44,6 @@ export async function listOrders({
 export async function updateOrderStatus(id: string, status: OrderStatus) {
   return getPrisma().$transaction(
     async (transaction) => {
-      // Claim the transition before adjusting stock. Retry if another update won.
       for (;;) {
         const current = await transaction.order.findUnique({
           where: { id },

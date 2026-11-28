@@ -38,9 +38,8 @@ export function readCart(userId: string): CartItem[] | undefined {
 
 export function writeCart(userId: string, items: CartItem[]) {
   try {
-    // Keep an empty cart so a later read does not restore the legacy snapshot.
     localStorage.setItem(accountKey(userId), JSON.stringify(items));
   } catch {
-    // The cart still works in memory if browser storage is unavailable.
+    return;
   }
 }

@@ -18,7 +18,6 @@ function deriveKey(password: string, salt: Buffer): Promise<Buffer> {
   });
 }
 
-// Run the same derivation when an email has no matching account.
 export const dummyPasswordHash = `${scheme}:${randomBytes(saltLength).toString('hex')}:${Buffer.alloc(keyLength).toString('hex')}`;
 
 export async function hashPassword(password: string): Promise<string> {

@@ -22,7 +22,7 @@ const storage = createJSONStorage<PersistedAuth>(() => {
       window.sessionStorage.removeItem(authStorageKey);
     }
   } catch {
-    // Shared storage can still be available when legacy storage is blocked.
+    return sharedStorage;
   }
   return sharedStorage;
 });

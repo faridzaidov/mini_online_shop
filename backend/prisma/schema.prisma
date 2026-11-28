@@ -60,7 +60,6 @@ model Order {
 model OrderItem {
   id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   orderId     String  @db.Uuid
-  // Historical snapshot. The product may be deleted after the order is placed.
   productId   String  @db.Uuid
   productName String  @db.VarChar(100)
   imageUrl    String?

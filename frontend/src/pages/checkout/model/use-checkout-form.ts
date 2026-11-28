@@ -13,7 +13,6 @@ import { checkoutSchema, type CheckoutValues } from './checkout-schema';
 import type { CreatedOrder } from './checkout-types';
 
 const emptyValues: CheckoutValues = { name: '', phone: '', address: '' };
-// Keep contact fields in memory while the account moves between cart and checkout.
 let draft: { userId: string; values: CheckoutValues } | undefined;
 useAuthStore.subscribe((current, previous) => {
   if (current.session?.user.id !== previous.session?.user.id) draft = undefined;
