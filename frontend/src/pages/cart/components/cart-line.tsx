@@ -30,7 +30,7 @@ export function CartLine({
         loading="lazy"
         className="size-22 shrink-0 overflow-hidden rounded-lg sm:size-28"
       />
-      <div className="min-w-0 wrap-anywhere">
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <h2 className="text-base font-semibold">
           <Link
             to="/products/$productId"
@@ -50,23 +50,25 @@ export function CartLine({
             <dd className={priceClass}>{formatPriceInCents(subtotal)}</dd>
           </div>
         </dl>
-        <QuantityPicker
-          quantity={item.quantity}
-          stock={item.stock}
-          onChange={onQuantityChange}
-        />
-        {item.quantity === item.stock && (
-          <p className="mb-3 text-sm text-store-muted">
-            Stok limiti: {item.stock} ədəd
-          </p>
-        )}
-        <Button
-          onClick={onRemove}
-          aria-label={`${item.name} məhsulunu sil`}
-          className="!bg-white !text-store-accent ring-1 ring-inset ring-store-line hover:!bg-store-filters"
-        >
-          Sil
-        </Button>
+        <div className="flex flex-wrap items-center gap-4">
+          <QuantityPicker
+            quantity={item.quantity}
+            stock={item.stock}
+            onChange={onQuantityChange}
+          />
+          {item.quantity === item.stock && (
+            <p className="mb-3 text-sm text-store-muted">
+              Stok limiti: {item.stock} ədəd
+            </p>
+          )}
+          <Button
+            onClick={onRemove}
+            aria-label={`${item.name} məhsulunu sil`}
+            className="ml-auto bg-white! text-store-accent! ring-1 ring-inset ring-store-line hover:bg-store-filters!"
+          >
+            Sil
+          </Button>
+        </div>
       </div>
     </article>
   );

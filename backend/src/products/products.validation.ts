@@ -1,4 +1,4 @@
-const sortFields = ['name', 'price', 'stock', 'category'] as const;
+const sortFields = ['name', 'price', 'stock', 'category', 'createdAt'] as const;
 const listParameters = new Set([
   'q',
   'category',
@@ -66,7 +66,9 @@ export function validateProductList(
 
   const sortField = sortFields.find((field) => field === sortBy);
   if (!sortField)
-    return { message: 'sortBy name, price, stock və ya category olmalıdır.' };
+    return {
+      message: 'sortBy name, price, stock, category və ya createdAt olmalıdır.',
+    };
   if (sortOrder !== 'asc' && sortOrder !== 'desc')
     return { message: 'sortOrder asc və ya desc olmalıdır.' };
 

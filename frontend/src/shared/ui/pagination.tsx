@@ -6,6 +6,7 @@ interface PaginationProps {
   total: number;
   disabled: boolean;
   ariaLabel?: string;
+  variant?: 'catalog';
   onPageChange: (page: number) => void;
 }
 
@@ -15,10 +16,57 @@ export function Pagination({
   total,
   disabled,
   ariaLabel = 'Kataloq səhifələri',
+  variant,
   onPageChange,
 }: PaginationProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   if (pageCount === 1 && page === 1) return null;
+
+  if (variant === 'catalog') {
+    const firstPage = Math.max(1, Math.min(page - 1, pageCount - 2));
+    const pages = Array.from(
+      { length: Math.min(3, pageCount) },
+      (_, index) => firstPage + index,
+    );
+    const controlClass =
+      'min-h-10 min-w-10 rounded-lg border border-store-line px-2 text-sm disabled:opacity-40';
+
+    return (
+      <nav className="flex gap-2 sm:justify-end" aria-label={ariaLabel}>
+        <button
+          type="button"
+          aria-label="Əvvəlki səhifə"
+          className={`${controlClass} bg-white`}
+          disabled={disabled || page <= 1}
+          onClick={() => onPageChange(page - 1)}
+        >
+          ←
+        </button>
+        {pages.map((number) => (
+          <button
+            key={number}
+            type="button"
+            aria-label={`Səhifə ${number}`}
+            aria-current={number === page ? 'page' : undefined}
+            className={`${controlClass} ${number === page ? 'border-store-accent bg-store-accent text-white' : 'bg-white'}`}
+            disabled={disabled}
+            onClick={() => onPageChange(number)}
+          >
+            {number}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-label="Növbəti səhifə"
+          className={`${controlClass} bg-white`}
+          disabled={disabled || page >= pageCount}
+          onClick={() => onPageChange(page + 1)}
+        >
+          →
+        </button>
+      </nav>
+    );
+  }
 
   return (
     <nav

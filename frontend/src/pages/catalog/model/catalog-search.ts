@@ -4,13 +4,14 @@ export interface CatalogSearch {
   q?: string;
   category?: string;
   page?: number;
+  sort?: 'priceAsc' | 'priceDesc';
 }
 
 export function parseCatalogSearch(search: string) {
   const params = new URLSearchParams(search);
   const result: Record<string, string> = {};
 
-  for (const key of ['q', 'category', 'page']) {
+  for (const key of ['q', 'category', 'page', 'sort']) {
     const values = params.getAll(key);
     if (values.length === 1) result[key] = values[0];
   }
@@ -36,6 +37,10 @@ export function validateCatalogSearch(
   return {
     q: readText(search.q)?.trim(),
     category: readText(search.category),
+    sort:
+      search.sort === 'priceAsc' || search.sort === 'priceDesc'
+        ? search.sort
+        : undefined,
     page:
       typeof page === 'number' &&
       Number.isSafeInteger(page) &&

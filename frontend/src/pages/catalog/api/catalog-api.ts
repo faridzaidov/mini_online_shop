@@ -9,16 +9,17 @@ export interface ProductList {
   categories: string[];
 }
 
-export const pageSize = 12;
+export const pageSize = 8;
 
 interface ProductFilters {
   q?: string;
   category?: string;
   page: number;
+  sort?: 'priceAsc' | 'priceDesc';
 }
 
 export function fetchProducts(
-  { q, category, page }: ProductFilters,
+  { q, category, page, sort }: ProductFilters,
   signal: AbortSignal,
 ): Promise<ProductList> {
   const params = new URLSearchParams({
@@ -27,6 +28,8 @@ export function fetchProducts(
   });
   if (q) params.set('q', q);
   if (category) params.set('category', category);
+  params.set('sortBy', sort ? 'price' : 'createdAt');
+  params.set('sortOrder', sort === 'priceAsc' ? 'asc' : 'desc');
 
   return apiRequest<ProductList>(`/api/products?${params}`, { signal });
 }

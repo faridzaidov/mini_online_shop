@@ -64,6 +64,10 @@ const storeRoute = createRoute({
       <>
         <SiteHeader />
         <Outlet />
+        <footer className="mx-auto mt-12 flex w-full max-w-7xl flex-wrap justify-between gap-2 px-5 pb-8 text-xs text-store-muted sm:px-8 lg:px-16">
+          <span>© 2026 Mini mağaza</span>
+          <span>Sadə seçim. Rahat alış-veriş.</span>
+        </footer>
       </>
     );
   },

@@ -1,10 +1,16 @@
+import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { ApiError } from '../api/api-client';
 import { Button } from '../ui/button';
-import { pageClass, titleClass } from '../ui/ui-classes';
+import { pageClass, textLinkClass, titleClass } from '../ui/ui-classes';
 
 interface AuthFormProps {
   title: string;
+  subtitle: string;
+  submitLabel: string;
+  alternateLabel: string;
+  alternateLink: string;
+  alternateTo: '/login' | '/register';
   pendingLabel: string;
   pending: boolean;
   error: Error | null;
@@ -14,6 +20,11 @@ interface AuthFormProps {
 
 export function AuthForm({
   title,
+  subtitle,
+  submitLabel,
+  alternateLabel,
+  alternateLink,
+  alternateTo,
   pendingLabel,
   pending,
   error,
@@ -22,8 +33,9 @@ export function AuthForm({
 }: AuthFormProps) {
   return (
     <main className={pageClass}>
-      <div className="mx-auto max-w-md rounded-xl border border-store-line bg-white p-5 shadow-sm sm:p-8">
-        <h1 className={`${titleClass} mb-6 text-3xl`}>{title}</h1>
+      <div className="mx-auto max-w-md rounded-xl border border-store-line bg-white p-5 sm:p-8">
+        <h1 className={`${titleClass} text-2xl`}>{title}</h1>
+        <p className="mt-3 mb-8 text-sm text-store-muted">{subtitle}</p>
         <form
           className="grid gap-4"
           noValidate
@@ -33,8 +45,8 @@ export function AuthForm({
           }}
         >
           {children}
-          <Button className="mt-1" type="submit" disabled={pending}>
-            {pending ? pendingLabel : title}
+          <Button className="mt-1 w-full" type="submit" disabled={pending}>
+            {pending ? pendingLabel : submitLabel}
           </Button>
         </form>
         {error && (
@@ -44,6 +56,18 @@ export function AuthForm({
               : 'Serverlə əlaqə yaratmaq mümkün olmadı.'}
           </p>
         )}
+        <p className="mt-6 text-sm text-store-muted">{alternateLabel}</p>
+        <Link
+          to={alternateTo}
+          className={`${textLinkClass} mt-2 inline-block text-sm font-semibold no-underline`}
+        >
+          {alternateLink} →
+        </Link>
+      </div>
+      <div className="mx-auto mt-6 max-w-md">
+        <Link to="/" className={`${textLinkClass} text-sm no-underline`}>
+          ← Mağazaya qayıt
+        </Link>
       </div>
     </main>
   );

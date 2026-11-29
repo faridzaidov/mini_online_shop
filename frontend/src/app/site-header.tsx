@@ -1,119 +1,155 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import { AccountMenu } from './account-menu';
 import { useAuthStore } from '../shared/auth/auth-store';
 import { useCartItems } from '../shared/cart/cart-store';
-import { Button } from '../shared/ui/button';
-import { containerClass, headerLinkClass } from '../shared/ui/ui-classes';
+import { focusClass, storeContainerClass } from '../shared/ui/ui-classes';
+
+const desktopLinkClass = `${focusClass} rounded-md px-2 py-2 text-sm hover:text-store-accent`;
+const mobileLinkClass = `${focusClass} flex min-h-10 items-center justify-center rounded-md border border-store-line text-sm`;
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const userId = useAuthStore((state) => state.session?.user.id);
   const isAdmin = useAuthStore((state) => state.session?.user.role === 'ADMIN');
-  const clearSession = useAuthStore((state) => state.clearSession);
   const items = useCartItems(userId);
   const itemCount = items.reduce((count, item) => count + item.quantity, 0);
   const closeMenu = () => setMenuOpen(false);
 
-  const cartLink = (
-    <Link
-      to="/cart"
-      onClick={closeMenu}
-      className={`${headerLinkClass} inline-flex min-h-11 items-center gap-2 font-semibold hover:text-store-accent`}
-    >
-      Səbət
-      <span className="min-w-6 rounded-full bg-store-filters px-1.5 text-center text-xs leading-6 text-store-accent tabular-nums">
-        {itemCount}
-      </span>
-    </Link>
-  );
-  const accountLinks = userId ? (
-    <>
-      <Link
-        to="/orders/my"
-        onClick={closeMenu}
-        className={`${headerLinkClass} hover:text-store-accent`}
-      >
-        Sifarişlərim
-      </Link>
-      {isAdmin && (
-        <Link
-          to="/admin"
-          onClick={closeMenu}
-          className={`${headerLinkClass} hover:text-store-accent`}
-        >
-          Admin paneli
-        </Link>
-      )}
-      <Button
-        onClick={() => {
-          closeMenu();
-          clearSession();
-        }}
-      >
-        Çıxış
-      </Button>
-    </>
-  ) : (
-    <>
-      <Link
-        to="/login"
-        onClick={closeMenu}
-        className={`${headerLinkClass} hover:text-store-accent`}
-      >
-        Giriş
-      </Link>
-      <Link
-        to="/register"
-        onClick={closeMenu}
-        className={`${headerLinkClass} hover:text-store-accent`}
-      >
-        Qeydiyyat
-      </Link>
-    </>
-  );
-
-  return (
-    <header className="border-b border-store-line bg-white">
-      <div
-        className={`${containerClass} flex min-h-16 items-center justify-between gap-4`}
-      >
+  function mobileLinks() {
+    return (
+      <>
         <Link
           to="/"
+          activeOptions={{ exact: true }}
+          activeProps={{
+            className: 'border-store-accent bg-store-accent text-white',
+          }}
           onClick={closeMenu}
-          className={`${headerLinkClass} text-lg font-extrabold tracking-tight`}
+          className={mobileLinkClass}
         >
-          Mini mağaza
+          Kataloq
         </Link>
-        <nav
-          className="hidden items-center gap-6 text-sm font-semibold md:flex"
-          aria-label="Hesab"
+        {userId ? (
+          <>
+            <Link
+              to="/orders/my"
+              onClick={closeMenu}
+              className={mobileLinkClass}
+            >
+              Sifarişlərim
+            </Link>
+            {isAdmin && (
+              <Link to="/admin" onClick={closeMenu} className={mobileLinkClass}>
+                Admin paneli
+              </Link>
+            )}
+          </>
+        ) : (
+          <Link to="/login" onClick={closeMenu} className={mobileLinkClass}>
+            Giriş
+          </Link>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <header className="relative z-50 border-b border-store-line bg-white">
+        <div
+          className={`${storeContainerClass} flex min-h-18 items-center gap-4 md:min-h-20 justify-between`}
         >
-          {cartLink}
-          {accountLinks}
-        </nav>
-        <div className="flex items-center gap-3 md:hidden">
-          {cartLink}
           <button
             type="button"
             aria-label={menuOpen ? 'Menyunu bağla' : 'Menyunu aç'}
             aria-expanded={menuOpen}
             aria-controls="store-mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`${headerLinkClass} inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-store-line text-xl`}
+            className={`${focusClass} flex size-10 shrink-0 items-center justify-center rounded-md text-xl md:hidden`}
           >
-            <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+            <span aria-hidden="true" className="text-base leading-none">
+              {menuOpen ? '×' : '☰'}
+            </span>
           </button>
+          <Link
+            to="/"
+            onClick={closeMenu}
+            className={`${focusClass}  text-base font-bold tracking-tight whitespace-nowrap md:mr-20 md:text-lg lg:mr-40`}
+          >
+            Mini mağaza
+          </Link>
+          <nav
+            className="hidden items-center gap-3 md:flex"
+            aria-label="Mağaza"
+          >
+            <Link to="/" className={desktopLinkClass}>
+              Kataloq
+            </Link>
+            {userId && (
+              <Link to="/orders/my" className={desktopLinkClass}>
+                Sifarişlərim
+              </Link>
+            )}
+          </nav>
+
+          <div className=" flex items-center gap-2">
+            <Link
+              to="/cart"
+              onClick={closeMenu}
+              className={`${focusClass} flex min-h-10 items-center gap-3 rounded-lg bg-store-filters px-3 text-sm hover:text-store-accent`}
+            >
+              Səbət
+              <span className="min-w-4 text-center font-semibold tabular-nums">
+                {itemCount}
+              </span>
+            </Link>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={`${desktopLinkClass} hidden md:block`}
+              >
+                Admin
+              </Link>
+            )}
+            {userId ? (
+              <AccountMenu />
+            ) : (
+              <Link
+                to="/login"
+                className={`${desktopLinkClass} hidden md:block`}
+              >
+                Giriş
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
+        {menuOpen && (
+          <nav
+            id="store-mobile-menu"
+            aria-label="Mobil menyu"
+            className="absolute inset-x-0 top-full grid gap-2 border-b border-store-line bg-white px-5 py-4 shadow-lg md:hidden"
+          >
+            {mobileLinks()}
+            <button
+              type="button"
+              className={`${mobileLinkClass} cursor-pointer`}
+              onClick={closeMenu}
+            >
+              Bağla ×
+            </button>
+          </nav>
+        )}
+      </header>
       {menuOpen && (
-        <nav
-          id="store-mobile-menu"
-          aria-label="Mobil menyu"
-          className={`${containerClass} grid gap-4 border-t border-store-line py-4 text-sm font-semibold md:hidden`}
-        >
-          {accountLinks}
-        </nav>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Menyunu bağla"
+          onClick={closeMenu}
+          className="fixed inset-0 z-40 bg-black/30 md:hidden"
+        />
       )}
-    </header>
+    </>
   );
 }

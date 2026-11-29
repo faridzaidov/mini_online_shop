@@ -1,4 +1,6 @@
 export const containerClass = 'mx-auto w-full max-w-6xl px-4';
+export const storeContainerClass =
+  'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-16';
 export const pageClass = `${containerClass} py-7 sm:py-10 lg:py-12`;
 export const titleClass = 'font-display font-bold leading-tight tracking-tight';
 export const pageTitleClass = `${titleClass} mb-6 text-3xl md:text-4xl lg:text-[44px]`;

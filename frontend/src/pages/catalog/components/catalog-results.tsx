@@ -18,15 +18,9 @@ export function CatalogResults({
 
   return (
     <>
-      <p
-        className="mt-6 mb-3 text-sm leading-5 font-semibold text-store-muted"
-        role="status"
-      >
-        {total} məhsul
-      </p>
       {items.length ? (
         <ul
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6"
           role="list"
         >
           {items.map((product) => (
@@ -42,13 +36,25 @@ export function CatalogResults({
             : 'Bu səhifədə məhsul yoxdur.'}
         </div>
       )}
-      <Pagination
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        disabled={paginationDisabled}
-        onPageChange={onPageChange}
-      />
+      <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {items.length > 0 && (
+          <p
+            className="order-2 text-sm text-store-muted sm:order-1"
+            role="status"
+          >
+            {total} məhsuldan {(page - 1) * pageSize + 1}–
+            {Math.min(page * pageSize, total)} göstərilir
+          </p>
+        )}
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          disabled={paginationDisabled}
+          onPageChange={onPageChange}
+          variant="catalog"
+        />
+      </div>
     </>
   );
 }

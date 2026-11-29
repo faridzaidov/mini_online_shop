@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { Loader } from '../../../shared/ui/loader';
 import {
   buttonClass,
-  pageClass,
-  pageTitleClass,
   statusClass,
+  storeContainerClass,
+  titleClass,
 } from '../../../shared/ui/ui-classes';
 import { fetchProducts } from '../api/catalog-api';
 import { CatalogFilters } from '../components/catalog-filters';
@@ -20,7 +20,7 @@ interface CatalogPageProps {
 const searchDebounceMs = 700;
 
 export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
-  const { q, category, page = 1 } = search;
+  const { q, category, page = 1, sort } = search;
   const [draft, setDraft] = useState({ search, category, value: q ?? '' });
 
   if (
@@ -37,14 +37,18 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
   useEffect(() => {
     if (!filtersPending) return;
     const timeout = window.setTimeout(() => {
-      onSearchChange({ q: value.trim() || undefined, category: draftCategory });
+      onSearchChange({
+        q: value.trim() || undefined,
+        category: draftCategory,
+        sort,
+      });
     }, searchDebounceMs);
     return () => window.clearTimeout(timeout);
-  }, [filtersPending, value, draftCategory, onSearchChange]);
+  }, [filtersPending, value, draftCategory, sort, onSearchChange]);
 
   const products = useQuery({
-    queryKey: ['products', { q, category, page }],
-    queryFn: ({ signal }) => fetchProducts({ q, category, page }, signal),
+    queryKey: ['products', { q, category, page, sort }],
+    queryFn: ({ signal }) => fetchProducts({ q, category, page, sort }, signal),
     placeholderData: keepPreviousData,
     retry: false,
     staleTime: 15_000,
@@ -55,23 +59,41 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
   const results = products.isPlaceholderData ? undefined : products.data;
 
   return (
-    <main className={pageClass}>
-      <h1 className={pageTitleClass}>Məhsul kataloqu</h1>
+    <main className={`${storeContainerClass} py-8 sm:py-10`}>
+      <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
+        <div>
+          <h1 className={`${titleClass} mb-1 text-[28px] sm:text-[32px]`}>
+            Məhsullar
+          </h1>
+          <p className="text-sm text-store-muted">
+            Ev, iş və gündəlik həyat üçün.
+          </p>
+        </div>
+        {products.data && (
+          <p className="hidden shrink-0 pb-1 text-sm text-store-muted sm:block">
+            {products.data.total} məhsul
+          </p>
+        )}
+      </div>
 
       <CatalogFilters
         query={draft.value}
         category={draftCategory}
+        sort={sort}
         categories={categories}
         onQueryChange={(value) =>
           setDraft((draft) => ({ ...draft, value: value.replaceAll('\0', '') }))
         }
         onCategoryChange={(nextCategory) => {
           if (term === q) {
-            onSearchChange({ q, category: nextCategory });
+            onSearchChange({ q, category: nextCategory, sort });
           } else {
             setDraft((draft) => ({ ...draft, category: nextCategory }));
           }
         }}
+        onSortChange={(nextSort) =>
+          onSearchChange({ q, category, sort: nextSort })
+        }
       />
 
       <section aria-label="Məhsullar">
@@ -97,6 +119,7 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
                 onSearchChange({
                   q,
                   category,
+                  sort,
                   page: next === 1 ? undefined : next,
                 })
               }

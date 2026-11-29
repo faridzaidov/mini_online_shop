@@ -7,7 +7,12 @@ export function RegisterPage() {
 
   return (
     <AuthForm
-      title="Qeydiyyat"
+      title="Hesab yarat"
+      subtitle="Sifarişlərinizi bir yerdə izləyin."
+      submitLabel="Qeydiyyatdan keç"
+      alternateLabel="Artıq hesabınız var?"
+      alternateLink="Daxil olun"
+      alternateTo="/login"
       pendingLabel="Qeydiyyat aparılır…"
       pending={isPending}
       error={error}
@@ -16,7 +21,8 @@ export function RegisterPage() {
       <form.Field name="name">
         {(field) => (
           <Input
-            label="Ad"
+            label="Ad və soyad"
+            placeholder="Adınızı daxil edin"
             name={field.name}
             autoComplete="name"
             value={field.state.value}
@@ -29,7 +35,8 @@ export function RegisterPage() {
       <form.Field name="email">
         {(field) => (
           <Input
-            label="Email"
+            label="E-poçt"
+            placeholder="ad@example.com"
             name={field.name}
             type="email"
             autoComplete="username"
@@ -44,9 +51,25 @@ export function RegisterPage() {
         {(field) => (
           <Input
             label="Şifrə"
+            placeholder="Ən azı 8 simvol"
             name={field.name}
             type="password"
             autoComplete="new-password"
+            value={field.state.value}
+            onBlur={field.handleBlur}
+            onChange={(event) => field.handleChange(event.target.value)}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      <form.Field name="confirmPassword">
+        {(field) => (
+          <Input
+            label="Şifrəni təkrarla"
+            name={field.name}
+            type="password"
+            autoComplete="new-password"
+            placeholder="Şifrəni yenidən daxil edin"
             value={field.state.value}
             onBlur={field.handleBlur}
             onChange={(event) => field.handleChange(event.target.value)}

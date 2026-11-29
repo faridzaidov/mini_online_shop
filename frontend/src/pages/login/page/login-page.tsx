@@ -7,7 +7,12 @@ export function LoginPage() {
 
   return (
     <AuthForm
-      title="Giriş"
+      title="Xoş gəlmisiniz"
+      subtitle="Davam etmək üçün hesabınıza daxil olun."
+      submitLabel="Daxil ol"
+      alternateLabel="Hesabınız yoxdur?"
+      alternateLink="Qeydiyyatdan keçin"
+      alternateTo="/register"
       pendingLabel="Giriş edilir…"
       pending={isPending}
       error={error}
@@ -16,7 +21,8 @@ export function LoginPage() {
       <form.Field name="email">
         {(field) => (
           <Input
-            label="Email"
+            label="E-poçt"
+            placeholder="ad@example.com"
             name={field.name}
             type="email"
             autoComplete="username"
@@ -31,6 +37,7 @@ export function LoginPage() {
         {(field) => (
           <Input
             label="Şifrə"
+            placeholder="Şifrənizi daxil edin"
             name={field.name}
             type="password"
             autoComplete="current-password"

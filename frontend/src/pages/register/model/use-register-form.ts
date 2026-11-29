@@ -12,7 +12,7 @@ export function useRegisterForm() {
     gcTime: 0,
   });
   const form = useForm({
-    defaultValues: { name: '', email: '', password: '' },
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: registerSchema },
     onSubmit: async ({ value }) => {

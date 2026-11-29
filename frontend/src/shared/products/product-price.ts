@@ -1,10 +1,14 @@
 const priceFormat = new Intl.NumberFormat('az-AZ', {
-  style: 'currency',
-  currency: 'AZN',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
 export function formatProductPrice(price: string) {
-  return priceFormat.format(Number(price));
+  const amount = priceFormat
+    .formatToParts(Number(price))
+    .map((part) => (part.type === 'decimal' ? ',' : part.value))
+    .join('');
+  return `${amount} AZN`;
 }
 
 export function productPriceToCents(price: string) {
@@ -14,8 +18,6 @@ export function productPriceToCents(price: string) {
 
 export function formatPriceInCents(cents: bigint) {
   const fraction = (cents % 100n).toString().padStart(2, '0');
-  return priceFormat
-    .formatToParts(cents / 100n)
-    .map((part) => (part.type === 'fraction' ? fraction : part.value))
-    .join('');
+  const whole = new Intl.NumberFormat('az-AZ').format(cents / 100n);
+  return `${whole},${fraction} AZN`;
 }
