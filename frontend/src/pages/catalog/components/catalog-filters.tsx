@@ -1,4 +1,5 @@
 import { focusClass } from '../../../shared/ui/ui-classes';
+import { Select } from '../../../shared/ui/select';
 
 interface CatalogFiltersProps {
   query: string;
@@ -54,8 +55,9 @@ export function CatalogFilters({
         </label>
         <label className="ml-auto hidden lg:block">
           <span className="sr-only">Məhsulları sırala</span>
-          <select
-            className={`${focusClass} min-h-12 w-58 rounded-lg border border-store-line bg-white px-3 text-sm`}
+          <Select
+            variant="catalog"
+            className="w-58"
             value={sort ?? ''}
             onChange={(event) =>
               onSortChange(
@@ -67,7 +69,7 @@ export function CatalogFilters({
             <option value="">Sırala: Ən yenilər ↓</option>
             <option value="priceAsc">Qiymət: artan ↑</option>
             <option value="priceDesc">Qiymət: azalan ↓</option>
-          </select>
+          </Select>
         </label>
       </div>
       <div

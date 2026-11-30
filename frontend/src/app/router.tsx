@@ -61,14 +61,16 @@ const storeRoute = createRoute({
   id: 'store',
   component: function StoreLayout() {
     return (
-      <>
+      <div className="flex min-h-screen flex-col">
         <SiteHeader />
-        <Outlet />
-        <footer className=" fixed bottom-0 mx-auto mt-12 flex w-full max-w-7xl flex-wrap justify-between gap-2 px-5 pb-8 text-xs text-store-muted sm:px-8 lg:px-16">
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <footer className="mx-auto flex w-full max-w-7xl flex-wrap justify-between gap-2 px-5 py-6 text-xs text-store-muted sm:px-8 lg:px-16">
           <span>© 2026 Mini mağaza</span>
           <span>Sadə seçim. Rahat alış-veriş.</span>
         </footer>
-      </>
+      </div>
     );
   },
 });

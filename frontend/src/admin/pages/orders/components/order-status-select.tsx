@@ -1,4 +1,4 @@
-import { focusClass } from '../../../../shared/ui/ui-classes';
+import { Select } from '../../../../shared/ui/select';
 import {
   orderStatuses,
   orderStatusLabels,
@@ -18,11 +18,11 @@ export function OrderStatusSelect({
   onStatusChange,
 }: OrderStatusSelectProps) {
   return (
-    <select
+    <Select
       aria-label={`Sifariş statusu ${order.id}`}
       disabled={pending !== undefined}
       aria-busy={pending !== undefined}
-      className={`${focusClass} min-h-11 w-full rounded-lg border border-store-field bg-white px-3 py-2 text-sm disabled:bg-store-disabled disabled:text-store-disabled-ink`}
+      className="w-full py-2 text-sm disabled:bg-store-disabled disabled:text-store-disabled-ink"
       value={pending ?? order.status}
       onChange={(event) => {
         const next = orderStatuses.find(
@@ -37,6 +37,6 @@ export function OrderStatusSelect({
           {orderStatusLabels[option]}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

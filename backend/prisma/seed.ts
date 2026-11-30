@@ -9,7 +9,7 @@ const products: Prisma.ProductCreateManyInput[] = [
     price: '49.90',
     stock: 12,
     category: 'Elektronika',
-    imageUrl: 'https://placehold.co/600x400?text=Klaviatura',
+    imageUrl: 'https://mini-online-market.netlify.app/products/keyboard.webp',
   },
   {
     id: '2609f9de-e7e6-444d-905b-5d0519cbb2c0',
@@ -18,7 +18,7 @@ const products: Prisma.ProductCreateManyInput[] = [
     price: '12.50',
     stock: 8,
     category: 'Ev və mətbəx',
-    imageUrl: 'https://placehold.co/600x400?text=Fincan',
+    imageUrl: 'https://mini-online-market.netlify.app/products/mug.webp',
   },
   {
     id: 'a318f5cc-0496-4b74-9fb5-3d67d104c9ec',
@@ -26,7 +26,7 @@ const products: Prisma.ProductCreateManyInput[] = [
     price: '6.75',
     stock: 0,
     category: 'Dəftərxana',
-    imageUrl: 'https://placehold.co/600x400?text=Defter',
+    imageUrl: 'https://mini-online-market.netlify.app/products/notebook.webp',
   },
 ];
 

@@ -12,6 +12,7 @@ import {
   productPriceToCents,
 } from '../../../../shared/products/product-price';
 import { focusClass } from '../../../../shared/ui/ui-classes';
+import { Select } from '../../../../shared/ui/select';
 import {
   orderSortFields,
   type AdminOrder,
@@ -100,8 +101,7 @@ export function OrdersTable({
     <>
       <label className="mb-3 grid gap-1.5 text-sm font-semibold lg:hidden">
         Sıralama
-        <select
-          className={`${focusClass} min-h-11 rounded-lg border border-store-field bg-white px-3`}
+        <Select
           value={`${sorting[0]?.id ?? 'createdAt'}:${sorting[0]?.desc ? 'desc' : 'asc'}`}
           onChange={(event) => {
             const [id, direction] = event.currentTarget.value.split(':');
@@ -115,7 +115,7 @@ export function OrdersTable({
           <option value="totalPrice:desc">Məbləğ: azalan</option>
           <option value="status:asc">Status: artan</option>
           <option value="status:desc">Status: azalan</option>
-        </select>
+        </Select>
       </label>
       <ul className="grid gap-3 lg:hidden" role="list" aria-label="Sifarişlər">
         {data.orders.map((order) => (

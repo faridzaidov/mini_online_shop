@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import { formatProductPrice } from '../../../../shared/products/product-price';
 import type { Product } from '../../../../shared/products/product';
 import { Button } from '../../../../shared/ui/button';
+import { Select } from '../../../../shared/ui/select';
 import { focusClass, textLinkClass } from '../../../../shared/ui/ui-classes';
 import {
   sortFields,
@@ -85,8 +86,7 @@ export function ProductsTable({
     <>
       <label className="mb-3 grid gap-1.5 text-sm font-semibold md:hidden">
         Sıralama
-        <select
-          className={`${focusClass} min-h-11 rounded-lg border border-store-field bg-white px-3`}
+        <Select
           value={`${sorting[0]?.id ?? 'name'}:${sorting[0]?.desc ? 'desc' : 'asc'}`}
           onChange={(event) => {
             const [id, direction] = event.currentTarget.value.split(':');
@@ -102,7 +102,7 @@ export function ProductsTable({
           <option value="stock:desc">Stok: azalan</option>
           <option value="category:asc">Kateqoriya: A–Z</option>
           <option value="category:desc">Kateqoriya: Z–A</option>
-        </select>
+        </Select>
       </label>
       <ul className="grid gap-3 md:hidden" role="list" aria-label="Məhsullar">
         {data.items.map((product) => (

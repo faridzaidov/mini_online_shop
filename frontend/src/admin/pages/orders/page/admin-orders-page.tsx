@@ -1,8 +1,8 @@
 import { Button } from '../../../../shared/ui/button';
 import { Loader } from '../../../../shared/ui/loader';
 import { Pagination } from '../../../../shared/ui/pagination';
+import { Select } from '../../../../shared/ui/select';
 import {
-  focusClass,
   pageClass,
   pageTitleClass,
   statusClass,
@@ -22,8 +22,8 @@ export function AdminOrdersPage() {
       <h1 className={pageTitleClass}>Sifarişlər</h1>
       <label className="mb-4 grid w-full gap-1.5 text-sm font-semibold sm:w-fit">
         Status filtri
-        <select
-          className={`${focusClass} min-h-11 rounded-lg border border-store-field bg-white px-3 py-2`}
+        <Select
+          className="py-2"
           value={status}
           onChange={(event) => setStatus(event.currentTarget.value)}
         >
@@ -33,7 +33,7 @@ export function AdminOrdersPage() {
               {orderStatusLabels[option]}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {error && (
         <p className="mb-4 text-sm text-red-800" role="alert">
