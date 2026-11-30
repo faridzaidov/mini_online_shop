@@ -3,6 +3,7 @@ import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import swaggerUi from 'swagger-ui-express';
 import { parse } from 'yaml';
+import { adminRouter } from './admin/admin.routes.js';
 import { authRouter } from './auth/auth.routes.js';
 import { ordersRouter } from './orders/orders.routes.js';
 import { productsRouter } from './products/products.routes.js';
@@ -39,6 +40,7 @@ app.use(
 app.use('/api/products', productsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/admin', adminRouter);
 app.use(handleError);
 
 app.listen(port, host).on('listening', () => {

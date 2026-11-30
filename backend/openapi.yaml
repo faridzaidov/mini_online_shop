@@ -11,6 +11,7 @@ tags:
   - name: Giriş
   - name: Məhsullar
   - name: Sifarişlər
+  - name: Admin
 
 paths:
   /api/health:
@@ -341,6 +342,28 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/OrderProductError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/admin/statistics:
+    get:
+      tags: [Admin]
+      summary: Admin statistikasını göstər
+      description: Gündəlik sifariş sayı son 7 UTC gününü əhatə edir. Çatdırılmış məbləğ yalnız delivered statuslu sifarişlərin cəmidir.
+      operationId: getAdminStatistics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Məhsul və sifariş göstəriciləri.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStatistics'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -751,6 +774,44 @@ components:
         pageSize:
           type: integer
           minimum: 1
+    AdminStatistics:
+      type: object
+      required:
+        [productCount, orderCount, deliveredAmount, ordersByStatus, dailyOrders]
+      properties:
+        productCount:
+          type: integer
+          minimum: 0
+        orderCount:
+          type: integer
+          minimum: 0
+        deliveredAmount:
+          $ref: '#/components/schemas/Money'
+        ordersByStatus:
+          type: array
+          items:
+            type: object
+            required: [status, count]
+            properties:
+              status:
+                $ref: '#/components/schemas/OrderStatus'
+              count:
+                type: integer
+                minimum: 0
+        dailyOrders:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            type: object
+            required: [date, count]
+            properties:
+              date:
+                type: string
+                format: date
+              count:
+                type: integer
+                minimum: 0
     OrderStatusInput:
       type: object
       required: [status]

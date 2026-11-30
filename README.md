@@ -1,106 +1,81 @@
 # Mini onlayn mağaza
 
-Məhsul kataloqu, səbət və sifariş axını olan veb tətbiq. İstifadəçi məhsullara baxa, qeydiyyatdan keçə, sifariş verə və öz sifarişlərini izləyə bilir. Admin məhsulları idarə edir və sifariş statuslarını dəyişir.
+Bu layihəni kiçik onlayn mağaza kimi hazırlamışam. İstifadəçi məhsullara baxa, hesab aça, səbətə məhsul əlavə edə, sifariş verə və öz sifarişlərini izləyə bilir. Admin isə məhsulları və sifarişləri idarə edir.
 
-## Texnologiyalar və seçim səbəbi
+## Nələr var?
 
-| Hissə                         | Texnologiyalar                                                | Səbəb                                                                                   |
-| ----------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Frontend                      | React, Vite, TypeScript (`strict`), Tailwind CSS              | Komponent əsaslı və responsive interfeys.                                               |
-| Routing və server məlumatları | TanStack Router, TanStack Query                               | URL-də tipli kataloq filtrləri, qorunan marşrutlar, keş və yenilənmə.                   |
-| Formlar və admin cədvəlləri   | TanStack Form, Zod, TanStack Table                            | Forma validasiyası və serverdə səhifələnən cədvəllər.                                   |
-| Sessiya və səbət              | Zustand, `localStorage`                                       | Səhifə yenilənəndə səbətin və sessiyanın saxlanması.                                    |
-| Backend                       | Node.js, Express, TypeScript                                  | Frontend və API-də eyni dil; sadə REST marşrutları və aydın controller/service bölgüsü. |
-| Verilənlər bazası və giriş    | PostgreSQL, Prisma, JWT (`jose`), Node.js `crypto` (`scrypt`) | Relasiyalı sifariş məlumatları, migrasiyalar və rol əsaslı giriş.                       |
+- Kataloqda axtarış, kateqoriya və qiymət aralığı filtri, qiymətə görə sıralama və səhifələmə var.
+- Sifariş verəndə məhsulun stoku yoxlanır. Yekun qiyməti brauzerdən götürmürəm, serverdəki cari qiymətlə hesablayıram.
+- İstifadəçi yalnız öz sifarişlərini görür. Admin məhsul əlavə edə, dəyişə və silə, sifariş statusunu yeniləyə bilir. Sifariş ləğv ediləndə stok geri qaytarılır.
+- Admin panelində məhsul və sifariş sayı, çatdırılmış sifarişlərin məbləği və son 7 günün sifariş qrafiki var.
+- Açıq və qaranlıq rejim arasında keçid etmək olur. Seçim brauzerdə yadda qalır.
 
-## Lokal işə salma
+Frontend üçün React, TypeScript, Vite və Tailwind CSS istifadə etmişəm. Səhifələr və API məlumatları üçün TanStack Router və Query, formalar üçün TanStack Form və Zod, admin cədvəlləri üçün TanStack Table, sessiya və səbət üçün Zustand işlədirəm. Backend Express və TypeScript ilə yazılıb. Məlumatlar PostgreSQL-dədir, bazaya Prisma ilə qoşuluram. Giriş JWT ilə işləyir.
 
-**Tələblər:** Node.js 22.13+ (22.x) və ya 24+, npm, PostgreSQL 13+.
+## Öz kompüterimdə necə işə salıram?
 
-1. Repo kökündə asılılıqları quraşdırın və mühit faylını yaradın:
+Node.js 22.13+ (22.x) və ya 24+, npm və PostgreSQL 13+ lazımdır. Repo kökündə:
 
-   ```sh
-   npm ci
-   cp backend/.env.example backend/.env
-   ```
+```sh
+npm ci
+cp backend/.env.example backend/.env
+```
 
-2. PostgreSQL-də boş `mini_store` bazası və ona giriş hüququ olan istifadəçi yaradın. `backend/.env` faylındakı `DATABASE_URL` dəyərini öz bağlantınıza uyğunlaşdırın. `JWT_SECRET` üçün ən azı 32 baytlıq təsadüfi açar yaradın:
+`JWT_SECRET` üçün açarı belə yaradıram:
 
-   ```sh
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-   ```
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
-   Çıxan dəyəri `backend/.env` faylında `JWT_SECRET` kimi yazın. `.env` faylını repoya əlavə etməyin.
+Baza cədvəllərini yaratmaq üçün:
 
-3. Migrasiyaları tətbiq edin:
+```sh
+npm run db:migrate -w backend
+```
 
-   ```sh
-   npm run db:migrate -w backend
-   ```
+Backend və frontend-i iki ayrı terminalda başladıram:
 
-   Boş bazada kataloq boş olacaq. Admin hesabı yaratdıqdan sonra məhsulları admin panelindən əlavə edin.
+```sh
+npm run dev -w backend
+```
 
-4. İki ayrı terminalda backend və frontend-i başladın:
+```sh
+npm run dev -w frontend
+```
 
-   ```sh
-   npm run dev -w backend
-   ```
-
-   ```sh
-   npm run dev -w frontend
-   ```
-
-5. `http://localhost:5173` ünvanını açın. Backend standart olaraq `http://127.0.0.1:3000` ünvanındadır; `GET /api/health` uğurlu halda `{"status":"ok"}` qaytarır. Backend portunu dəyişsəniz, frontend-i `API_PROXY_TARGET=http://127.0.0.1:<port> npm run dev -w frontend` ilə başladın.
+Sayt `http://localhost:5173`, backend isə `http://127.0.0.1:3000` ünvanında açılır. Backend portunu dəyişsəm, frontend-i `API_PROXY_TARGET=http://127.0.0.1:<port> npm run dev -w frontend` ilə başladıram.
 
 ### Admin hesabı
 
-Admin qeydiyyatı açıq deyil. Migrasiyadan sonra `backend/.env` faylına `ADMIN_EMAIL` və ən azı 8 simvolluq `ADMIN_PASSWORD` əlavə edin. İstəyə görə `ADMIN_NAME` də təyin edə bilərsiniz. Sonra repo kökündə işlədin:
+Admin hesabını qeydiyyat səhifəsindən yaratmıram. `backend/.env` faylına `ADMIN_EMAIL` və ən azı 8 simvolluq `ADMIN_PASSWORD` yazıb bu komandanı işlədirəm:
 
 ```sh
 npm run admin:create -w backend
 ```
 
-Admin həmin email və şifrə ilə `/login` səhifəsindən daxil olub `/admin` panelinə keçə bilər. Hesab yaradıldıqdan sonra `ADMIN_PASSWORD` dəyərini lokal `.env` faylından silin. Eyni email ilə ikinci hesab yaradılmır.
+## Canlı versiya
 
-## Canlı yerləşdirmə
+- Frontend: [mini-online-market.netlify.app](https://mini-online-market.netlify.app) — Netlify.
+- Backend: [mini-online-shop.onrender.com](https://mini-online-shop.onrender.com) — Render.
+- Baza: Neon PostgreSQL.
 
-- Frontend: [mini-online-market.netlify.app](https://mini-online-market.netlify.app) — Netlify, `netlify.toml` üzrə `npm run build -w frontend` ilə yığılır.
-- Backend: [mini-online-shop.onrender.com](https://mini-online-shop.onrender.com) — Render Web Service. Build komandası `npm ci --include=dev && npm run db:migrate -w backend`, start komandası `npm run start -w backend`-dir. [Health endpointi](https://mini-online-shop.onrender.com/api/health) `{"status":"ok"}` qaytarır.
-- Verilənlər bazası: Neon PostgreSQL. Render-də `DATABASE_URL`, `JWT_SECRET` və `FRONTEND_ORIGIN`; Netlify-də `VITE_API_BASE_URL` mühit dəyişənləri təyin olunur. Məxfi dəyərlər repoda saxlanmır.
+Render-də build komandası `npm ci --include=dev && npm run db:migrate -w backend`, start komandası `npm run start -w backend`-dir. Render mühitində `DATABASE_URL`, `JWT_SECRET` və `FRONTEND_ORIGIN` saxlayıram. Netlify-də `VITE_API_BASE_URL` backend ünvanını göstərir.
 
-Frontend API sorğularını Render-ə göndərir, backend isə Neon bazası ilə işləyir. Deploy zamanı migrasiyalar tətbiq olunur; mövcud məhsullar yeni deploy zamanı yenidən yaradılmır.
+## API
 
-## API sənədləşdirməsi
+- Giriş: `POST /api/auth/register`, `POST /api/auth/login`
+- Məhsullar: `GET /api/products`, `GET /api/products/:id`; admin üçün `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`
+- Sifarişlər: `POST /api/orders`, `GET /api/orders/my`; admin üçün `GET /api/orders`, `PATCH /api/orders/:id/status`
+- Statistika: admin üçün `GET /api/admin/statistics`
+- Backend yoxlaması: `GET /api/health`
 
-Backend işə düşəndə Swagger UI lokalda `http://127.0.0.1:3000/api/docs`, deploy-dan sonra isə `https://mini-online-shop.onrender.com/api/docs` ünvanında açılır. OpenAPI sənədi `/api/openapi.json` endpointində və [backend/openapi.yaml](backend/openapi.yaml) faylında mövcuddur. Swagger UI-də qorunan endpointləri yoxlamaq üçün əvvəlcə login edin, sonra alınan tokeni **Authorize** bölməsinə daxil edin; admin əməliyyatları `ADMIN` rolu tələb edir.
+Admin API-ləri `ADMIN` rolu və `Authorization: Bearer <token>` istəyir. Kataloq API-sində `q`, `category`, `minPrice`, `maxPrice`, `page`, `pageSize`, `sortBy` və `sortOrder` parametrləri var. API-ni Swagger UI ilə `http://127.0.0.1:3000/api/docs` ünvanında yoxlaya bilirəm. OpenAPI faylı [backend/openapi.yaml](backend/openapi.yaml)-dır.
 
-## Əsas funksiyalar və API
+## Hələ əlavə etmədiklərim
 
-- Kataloqda ada görə gecikdirilmiş axtarış, kateqoriya filtri, minimum/maksimum qiymət filtri, qiymətə görə sıralama və səhifələmə var. Məhsul detalında stok həddinə uyğun miqdar seçilir.
-- Səbət istifadəçi üzrə brauzerdə saxlanır. Sifariş yaradılarkən stok yoxlanır, qiymət serverdə hesablanır və stok azaldılır.
-- İstifadəçi öz sifarişlərini görür. Admin məhsul əlavə edir, redaktə edir, silir və sifarişləri statusa görə süzüb statuslarını dəyişir. Ləğv edilən sifarişin mövcud məhsulları stoka qaytarılır.
-- Giriş tələb edən və admin səhifələri marşrut səviyyəsində qorunur. Mövcud olmayan səhifə üçün 404 görünüşü var.
-- Mağaza və admin panelində açıq/qaranlıq rejim dəyişdirilir; seçim brauzerdə yadda saxlanır.
+Bu versiyada avtomatik testlər, Docker ilə işə salma və şəkil faylı yükləmə yoxdur. Məhsul şəkli link kimi əlavə olunur.
 
-| Sahə       | Endpointlər                                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Giriş      | `POST /api/auth/register`, `POST /api/auth/login`                                                                              |
-| Məhsullar  | `GET /api/products`, `GET /api/products/:id`; admin: `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` |
-| Sifarişlər | `POST /api/orders`, `GET /api/orders/my`; admin: `GET /api/orders`, `PATCH /api/orders/:id/status`                             |
-
-Admin endpointləri `ADMIN` rolu və `Authorization: Bearer <token>` tələb edir. Adi istifadəçiyə `403` qaytarılır. Məhsul siyahısı `q`, `category`, `minPrice`, `maxPrice`, `page`, `pageSize`, `sortBy` (`name`, `price`, `stock`, `category`, `createdAt`) və `sortOrder` parametrlərini qəbul edir. Qiymət sərhədləri nəticəyə daxildir. Admin sifariş siyahısında `status`, `page`, `pageSize`, `sortBy` (`createdAt`, `totalPrice`, `status`) və `sortOrder` istifadə olunur. Məbləğlər API cavablarında iki onluq rəqəmli string kimi verilir.
-
-## Yerinə yetirilməyən hissələr və səbəbi
-
-PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq qiymət aralığı filtri və yadda saxlanan dark mode hazırlanıb. Avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, şəkil faylı yükləmə və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
-
-## İşə sərf olunan təxmini vaxt
-
-Git tarixçəsində iş **25–30 noyabr 2026** tarixlərini əhatə edir: təxminən **6 təqvim günü**. Aktiv iş saatları ayrıca qeydə alınmayıb; bu rəqəm saat hesabı deyil.
-
-## Kod yoxlamaları
-
-Repo kökündə aşağıdakı komandalar işləyir:
+## Yoxlama komandaları
 
 ```sh
 npm run lint
@@ -109,4 +84,4 @@ npm run typecheck
 npm run build -w frontend
 ```
 
-Əlavə olaraq `npm run lint:fix` və `npm run format` düzəliş tətbiq edir. Husky `pre-commit` zamanı lint-staged, `commit-msg` zamanı commitlint, `pre-push` zamanı typecheck və mövcud test skriptlərini işlədir.
+Layihə üzərində 25–30 noyabr 2026 tarixlərində işləmişəm. İş saatlarını ayrıca ölçməmişəm.

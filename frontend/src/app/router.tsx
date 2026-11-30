@@ -181,8 +181,17 @@ const adminIndexRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/admin/products', replace: true });
+    throw redirect({ to: '/admin/statistics', replace: true });
   },
+});
+
+const adminStatisticsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'statistics',
+  component: lazyRouteComponent(
+    () => import('../admin/pages/statistics/page/admin-statistics-page'),
+    'AdminStatisticsPage',
+  ),
 });
 
 const adminProductsRoute = createRoute({
@@ -216,6 +225,7 @@ export const router = createRouter({
     ]),
     adminRoute.addChildren([
       adminIndexRoute,
+      adminStatisticsRoute,
       adminProductsRoute,
       adminOrdersRoute,
     ]),

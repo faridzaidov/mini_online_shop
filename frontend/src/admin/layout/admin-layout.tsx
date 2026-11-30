@@ -14,6 +14,16 @@ export function AdminLayout() {
   const links = (
     <>
       <Link
+        to="/admin/statistics"
+        onClick={closeMenu}
+        className={navLinkClass}
+        activeProps={{
+          className: 'font-bold text-store-link underline underline-offset-4',
+        }}
+      >
+        Statistika
+      </Link>
+      <Link
         to="/admin/products"
         onClick={closeMenu}
         className={navLinkClass}
@@ -59,7 +69,7 @@ export function AdminLayout() {
           <div className="flex items-center gap-3">
             <nav
               aria-label="Admin paneli"
-              className="hidden items-center gap-6 text-sm font-semibold md:flex"
+              className="hidden items-center gap-6 text-sm font-semibold lg:flex"
             >
               {links}
             </nav>
@@ -70,7 +80,7 @@ export function AdminLayout() {
               aria-expanded={menuOpen}
               aria-controls="admin-mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
-              className={`${headerLinkClass} inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-store-line text-xl md:hidden`}
+              className={`${headerLinkClass} inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-store-line text-xl lg:hidden`}
             >
               <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
             </button>
@@ -80,7 +90,7 @@ export function AdminLayout() {
           <nav
             id="admin-mobile-menu"
             aria-label="Mobil admin menyusu"
-            className={`${containerClass} grid justify-items-start gap-2 border-t border-store-line pb-4 text-sm font-semibold md:hidden`}
+            className={`${containerClass} grid justify-items-start gap-2 border-t border-store-line pb-4 text-sm font-semibold lg:hidden`}
           >
             {links}
           </nav>
