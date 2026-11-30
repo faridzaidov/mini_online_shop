@@ -7,7 +7,7 @@ import { handleError } from './shared/error-handler.js';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
-const host = process.env.HOST ?? '127.0.0.1';
+const host = process.env.RENDER ? '0.0.0.0' : '127.0.0.1';
 const frontendOrigin = process.env.FRONTEND_ORIGIN;
 
 if (frontendOrigin) {
