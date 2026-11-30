@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '../shared/auth/auth-store';
 import { focusClass } from '../shared/ui/ui-classes';
+import { ConfirmDialog } from '../shared/ui/confirm-dialog';
+import { Link } from '@tanstack/react-router';
+import { ThemeToggle } from '../shared/theme/theme-toggle';
 
-export function AccountMenu() {
+export function AccountMenu({ onOpen }: { onOpen?: () => void }) {
   const session = useAuthStore((state) => state.session);
   const clearSession = useAuthStore((state) => state.clearSession);
   const [open, setOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -28,16 +29,6 @@ export function AccountMenu() {
     };
   }, [open]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (confirmOpen) {
-      dialog?.showModal();
-      cancelRef.current?.focus();
-    } else if (dialog?.open) {
-      dialog.close();
-    }
-  }, [confirmOpen]);
-
   if (!session) return null;
 
   return (
@@ -48,7 +39,10 @@ export function AccountMenu() {
         aria-label="Hesab menyusu"
         aria-expanded={open}
         aria-haspopup="menu"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          onOpen?.();
+          setOpen((value) => !value);
+        }}
         className={`${focusClass} grid size-10 place-items-center rounded-lg border border-store-line bg-store-surface text-store-ink hover:bg-store-filters`}
       >
         <svg
@@ -66,11 +60,47 @@ export function AccountMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 grid w-72 max-w-[calc(100vw-40px)] gap-3 rounded-xl border border-store-line bg-store-surface p-4 shadow-lg sm:w-80"
+          className="menu-enter absolute right-0 z-50 mt-2 grid w-72 max-w-[calc(100vw-40px)] origin-top-right gap-3 rounded-xl border border-store-line bg-store-surface p-4 shadow-lg sm:w-80"
         >
           <p className="break-all text-sm text-store-muted">
             {session.user.email}
           </p>
+          <div className="flex items-center justify-between rounded-lg px-3 py-1 text-sm">
+            <span>Qaranlıq rejim</span>
+            <ThemeToggle />
+          </div>
+          {session.user.role === 'ADMIN' &&
+            window.location.pathname.startsWith('/admin') && (
+              <Link
+                to="/"
+                role="menuitem"
+                className={`${focusClass} flex min-h-10 items-center rounded-lg px-3 text-sm hover:bg-store-filters`}
+                onClick={() => setOpen(false)}
+              >
+                Mağazaya qayıt
+              </Link>
+            )}
+          {session.user.role === 'ADMIN' &&
+            !window.location.pathname.startsWith('/admin') && (
+              <Link
+                to="/admin"
+                role="menuitem"
+                className={`${focusClass} flex min-h-10 items-center rounded-lg px-3 text-sm hover:bg-store-filters`}
+                onClick={() => setOpen(false)}
+              >
+                Admin panelinə keç
+              </Link>
+            )}
+          {session.user.role !== 'ADMIN' && (
+            <Link
+              to="/"
+              role="menuitem"
+              className={`${focusClass} flex min-h-10 items-center rounded-lg px-3 text-sm hover:bg-store-filters`}
+              onClick={() => setOpen(false)}
+            >
+              Mağazaya qayıt
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"
@@ -84,39 +114,18 @@ export function AccountMenu() {
           </button>
         </div>
       )}
-      <dialog
-        ref={dialogRef}
-        aria-labelledby="signout-title"
-        onClose={() => {
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Çıxış"
+        description="Hesabınızdan çıxmaq istəyirsiniz?"
+        confirmLabel="Bəli, çıxış et"
+        destructive
+        onCancel={() => {
           setConfirmOpen(false);
-          triggerRef.current?.focus();
+          requestAnimationFrame(() => triggerRef.current?.focus());
         }}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) setConfirmOpen(false);
-        }}
-        className="fixed inset-0 m-auto w-[calc(100%-32px)] max-w-sm rounded-xl border border-store-line bg-store-surface p-5 shadow-xl backdrop:bg-black/40"
-      >
-        <h2 id="signout-title" className="text-lg font-semibold">
-          Hesabınızdan çıxmaq istəyirsiniz?
-        </h2>
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            className={`${focusClass} min-h-10 rounded-lg border border-store-line px-4 text-sm font-semibold`}
-            onClick={() => setConfirmOpen(false)}
-          >
-            Xeyr
-          </button>
-          <button
-            type="button"
-            className={`${focusClass} min-h-10 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800`}
-            onClick={clearSession}
-          >
-            Bəli, çıxış et
-          </button>
-        </div>
-      </dialog>
+        onConfirm={clearSession}
+      />
     </div>
   );
 }

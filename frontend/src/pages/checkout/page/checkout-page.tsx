@@ -21,6 +21,13 @@ export function CheckoutPage() {
   const userId = useAuthStore((state) => state.session?.user.id);
   const items = useCartItems(userId);
   const [order, setOrder] = useState<CreatedOrder>();
+  const total = formatPriceInCents(
+    items.reduce(
+      (sum, item) =>
+        sum + productPriceToCents(item.price) * BigInt(item.quantity),
+      0n,
+    ),
+  );
 
   if (!userId) return null;
 
@@ -56,7 +63,7 @@ export function CheckoutPage() {
       ) : items.length ? (
         <div className="grid items-start gap-5 lg:grid-cols-3">
           <CheckoutSummary items={items} />
-          <CheckoutForm userId={userId} onCreated={setOrder} />
+          <CheckoutForm userId={userId} onCreated={setOrder} total={total} />
         </div>
       ) : (
         <div className={statusClass}>

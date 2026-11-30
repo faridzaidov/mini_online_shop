@@ -10,6 +10,7 @@ import {
 import { fetchProducts } from '../api/catalog-api';
 import { CatalogFilters } from '../components/catalog-filter-controls';
 import { CatalogResults } from '../components/catalog-results';
+import { CatalogHero } from '../components/catalog-hero';
 import { parsePriceFilter, priceRangeError } from '../model/catalog-price';
 import type { CatalogSearch } from '../model/catalog-search';
 
@@ -91,20 +92,20 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
   const categories = products.data?.categories ?? [];
   const loading = products.isPending || products.isPlaceholderData;
   const results = products.isPlaceholderData ? undefined : products.data;
+  const showHero =
+    !q && !category && !minPrice && !maxPrice && !sort && page === 1;
 
   return (
     <main className={`${storeContainerClass} py-8 sm:py-10`}>
-      <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
-        <div>
-          <h1 className={`${titleClass} mb-1 text-[28px] sm:text-[32px]`}>
-            Məhsullar
-          </h1>
-          <p className="text-sm text-store-muted">
-            Ev, iş və gündəlik həyat üçün.
-          </p>
-        </div>
+      {showHero && <CatalogHero product={products.data?.items[0]} />}
+      <div className="mb-6 flex items-end justify-between gap-4 border-b border-store-line pb-5">
+        {showHero ? (
+          <h2 className={`${titleClass} text-3xl sm:text-4xl`}>Məhsullar</h2>
+        ) : (
+          <h1 className={`${titleClass} text-3xl sm:text-4xl`}>Məhsullar</h1>
+        )}
         {products.data && (
-          <p className="hidden shrink-0 pb-1 text-sm text-store-muted sm:block">
+          <p className="shrink-0 pb-1 text-sm text-store-muted">
             {products.data.total} məhsul
           </p>
         )}

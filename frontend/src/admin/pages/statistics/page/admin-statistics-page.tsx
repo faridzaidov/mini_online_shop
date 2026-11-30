@@ -45,9 +45,11 @@ function StatisticsContent({ statistics }: { statistics: AdminStatistics }) {
     <>
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ label, value }) => (
-          <div key={label} className={`${surfaceClass} p-5`}>
-            <dt className="text-sm text-store-muted">{label}</dt>
-            <dd className="mt-3 text-2xl font-bold wrap-anywhere tabular-nums">
+          <div key={label} className={`${surfaceClass} p-6`}>
+            <dt className="text-xs font-medium tracking-wide text-store-muted uppercase">
+              {label}
+            </dt>
+            <dd className="mt-4 text-3xl font-semibold wrap-anywhere tabular-nums">
               {value}
             </dd>
           </div>
@@ -55,8 +57,10 @@ function StatisticsContent({ statistics }: { statistics: AdminStatistics }) {
       </dl>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className={`${surfaceClass} min-w-0 p-5 sm:p-6`}>
-          <h2 className="text-lg font-semibold">Son 7 günün sifarişləri</h2>
+        <section className={`${surfaceClass} min-w-0 p-6 sm:p-8`}>
+          <h2 className="font-display text-2xl font-bold">
+            Son 7 günün sifarişləri
+          </h2>
           <p className="mt-1 text-sm text-store-muted">
             Yaradılma tarixinə görə, UTC vaxtı ilə
           </p>
@@ -86,8 +90,10 @@ function StatisticsContent({ statistics }: { statistics: AdminStatistics }) {
           </ol>
         </section>
 
-        <section className={`${surfaceClass} p-5 sm:p-6`}>
-          <h2 className="text-lg font-semibold">Statuslara görə sifarişlər</h2>
+        <section className={`${surfaceClass} p-6 sm:p-8`}>
+          <h2 className="font-display text-2xl font-bold">
+            Statuslara görə sifarişlər
+          </h2>
           <ul className="mt-6 space-y-5">
             {ordersByStatus.map(({ status, count }) => (
               <li key={status}>

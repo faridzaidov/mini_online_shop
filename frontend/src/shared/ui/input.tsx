@@ -1,5 +1,5 @@
 import { useId, useState, type ComponentProps } from 'react';
-import { focusClass } from './ui-classes';
+import { fieldClass, focusClass } from './ui-classes';
 
 interface InputProps extends ComponentProps<'input'> {
   label: string;
@@ -27,7 +27,7 @@ export function Input({ label, error, type, ...props }: InputProps) {
           type={inputType}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${focusClass} ${horizontalPadding} min-h-11 w-full rounded-lg border border-store-field bg-store-surface py-2 text-base text-store-ink placeholder:text-store-muted aria-invalid:border-red-800`}
+          className={`${fieldClass} ${horizontalPadding}`}
         />
         {isPassword && (
           <button

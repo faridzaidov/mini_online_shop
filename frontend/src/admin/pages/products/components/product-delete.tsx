@@ -1,7 +1,6 @@
 import type { Product } from '../../../../shared/products/product';
-import { Button } from '../../../../shared/ui/button';
+import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog';
 import { useProductMutation } from '../model/use-product-mutation';
-import { ProductDialog } from './product-dialog';
 
 interface ProductDeleteProps {
   product: Product;
@@ -19,38 +18,23 @@ export function ProductDelete({
   async function confirm() {
     try {
       await mutateAsync({ kind: 'delete', id: product.id });
+      onSuccess('Məhsul silindi');
     } catch {
-      return;
+      // The dialog stays open with the mutation error so the user can retry.
     }
-    onSuccess('Məhsul silindi');
   }
 
   return (
-    <ProductDialog
+    <ConfirmDialog
+      open
       title="Məhsulu sil"
+      description={`“${product.name}” məhsulunu silmək istəyirsiniz?`}
+      confirmLabel="Məhsulu sil"
+      destructive
       pending={isPending}
-      onDismiss={onDismiss}
-    >
-      <p className="wrap-anywhere">
-        <strong>{product.name}</strong> məhsulunu silmək istəyirsiniz?
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Button
-          className="bg-store-surface! text-store-link! ring-1 ring-inset ring-store-line hover:bg-store-filters!"
-          disabled={isPending}
-          onClick={onDismiss}
-        >
-          Ləğv et
-        </Button>
-        <Button disabled={isPending} onClick={() => void confirm()}>
-          {isPending ? 'Silinir…' : 'Sil'}
-        </Button>
-      </div>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-store-error">
-          {error}
-        </p>
-      )}
-    </ProductDialog>
+      error={error}
+      onCancel={onDismiss}
+      onConfirm={() => void confirm()}
+    />
   );
 }

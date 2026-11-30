@@ -1,23 +1,31 @@
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { ApiError } from '../../../shared/api/api-client';
 import { Button } from '../../../shared/ui/button';
 import { Input } from '../../../shared/ui/input';
 import { textLinkClass } from '../../../shared/ui/ui-classes';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
 import type { CreatedOrder } from '../model/checkout-types';
 import { useCheckoutForm } from '../model/use-checkout-form';
+import { checkoutSchema } from '../model/checkout-schema';
 
 interface CheckoutFormProps {
   userId: string;
   onCreated: (order: CreatedOrder) => void;
+  total: string;
 }
 
-export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
-  const { form, error, pending } = useCheckoutForm(userId, onCreated);
+export function CheckoutForm({ userId, onCreated, total }: CheckoutFormProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const { form, error, pending } = useCheckoutForm(userId, (order) => {
+    setConfirmOpen(false);
+    onCreated(order);
+  });
   const apiError = error instanceof ApiError ? error : null;
 
   return (
     <section
-      className="rounded-xl border border-store-line bg-store-surface p-5 shadow-sm sm:p-6 lg:col-span-2 lg:col-start-1 lg:row-start-1"
+      className="rounded-2xl border border-store-line bg-store-surface p-6 sm:p-8 lg:col-span-2 lg:col-start-1 lg:row-start-1"
       aria-labelledby="checkout-form"
     >
       <h2 id="checkout-form" className="mb-4 text-lg font-semibold">
@@ -27,7 +35,11 @@ export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          void form.handleSubmit();
+          if (checkoutSchema.safeParse(form.state.values).success) {
+            setConfirmOpen(true);
+          } else {
+            void form.handleSubmit();
+          }
         }}
       >
         <fieldset className="grid gap-4" disabled={pending}>
@@ -99,6 +111,21 @@ export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Sifarişi təsdiqlə"
+        description={`Sifarişin ümumi məbləği ${total}. Sifarişi göndərmək istəyirsiniz?`}
+        confirmLabel="Sifarişi təsdiqlə"
+        pending={pending}
+        error={
+          error
+            ? (apiError?.message ??
+              'Sifarişi göndərmək mümkün olmadı. Yenidən cəhd edin.')
+            : null
+        }
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => void form.handleSubmit()}
+      />
     </section>
   );
 }

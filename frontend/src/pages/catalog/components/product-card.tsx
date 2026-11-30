@@ -8,12 +8,12 @@ export function ProductCard({ product }: { product: Product }) {
   const { id, imageUrl, name, price, stock, category } = product;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg bg-store-surface transition-shadow hover:shadow-md motion-reduce:transition-none">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-store-line bg-store-surface transition-colors hover:border-store-field motion-reduce:transition-none">
       <ProductImage
         imageUrl={imageUrl}
         name={name}
         loading="lazy"
-        className="aspect-square [&>img]:object-cover [&>img]:p-0"
+        className="aspect-4/5 border-b border-store-line bg-store-surface [&>img]:object-contain [&>img]:p-3"
       >
         {stock === 0 && (
           <span className="absolute top-3 left-3 rounded-full bg-store-stock px-2.5 py-1 text-xs font-semibold text-white">
@@ -21,7 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         )}
       </ProductImage>
-      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4 wrap-anywhere">
+      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5 wrap-anywhere">
         <p className="text-xs text-store-muted">{category}</p>
         <h2 className="text-sm leading-5 font-medium sm:text-base">
           <Link
@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
             {name}
           </Link>
         </h2>
-        <p className={`${priceClass} mt-auto pt-1 text-base`}>
+        <p className={`${priceClass} mt-auto pt-2 text-base`}>
           {formatProductPrice(price)}
         </p>
       </div>

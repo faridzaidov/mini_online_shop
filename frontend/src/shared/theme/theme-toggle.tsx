@@ -12,7 +12,7 @@ export function ThemeToggle() {
       aria-pressed={theme === 'dark'}
       title={theme === 'dark' ? 'İşıqlı rejimə keç' : 'Qaranlıq rejimə keç'}
       onClick={toggleTheme}
-      className={`${focusClass} grid size-10 shrink-0 place-items-center rounded-lg border border-store-line bg-store-surface text-store-ink hover:bg-store-filters`}
+      className={`${focusClass} pressable grid size-10 shrink-0 place-items-center rounded-lg border border-store-line bg-store-surface text-store-ink hover:bg-store-filters`}
     >
       {theme === 'dark' ? (
         <svg

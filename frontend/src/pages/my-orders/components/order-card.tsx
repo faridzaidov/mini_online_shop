@@ -29,9 +29,9 @@ export function OrderCard({ order }: { order: MyOrder }) {
   const badge = badges[order.status];
 
   return (
-    <details className="group rounded-xl border border-store-line bg-store-surface shadow-sm">
+    <details className="group rounded-2xl border border-store-line bg-store-surface">
       <summary
-        className={`${focusClass} flex cursor-pointer items-start justify-between gap-3 rounded-xl p-4 outline-offset-2 sm:p-5 [&::-webkit-details-marker]:hidden`}
+        className={`${focusClass} flex cursor-pointer items-start justify-between gap-3 rounded-2xl p-5 outline-offset-2 sm:p-6 [&::-webkit-details-marker]:hidden`}
       >
         <div className="min-w-0">
           <span className="block text-xs font-semibold text-store-muted">

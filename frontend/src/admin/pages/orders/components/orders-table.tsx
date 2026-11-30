@@ -121,7 +121,7 @@ export function OrdersTable({
         {data.orders.map((order) => (
           <li
             key={order.id}
-            className="min-w-0 rounded-xl border border-store-line bg-store-surface p-4"
+            className="min-w-0 rounded-2xl border border-store-line bg-store-surface p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="font-semibold">{order.name}</p>
@@ -151,7 +151,7 @@ export function OrdersTable({
         role="region"
         aria-label="Sifariş cədvəli"
         tabIndex={0}
-        className={`${focusClass} hidden overflow-x-auto rounded-xl border border-store-line bg-store-surface lg:block`}
+        className={`${focusClass} hidden overflow-x-auto rounded-2xl border border-store-line bg-store-surface lg:block`}
       >
         <table className="w-full table-fixed text-left text-sm">
           <thead className="bg-store-filters">

@@ -56,25 +56,23 @@
   --font-sans:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
-  --font-display:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
 
-  --color-store-canvas: #f7f8f6;
+  --color-store-canvas: #f8f6f1;
   --color-store-surface: #ffffff;
-  --color-store-ink: #1c2522;
-  --color-store-deep: #193e32;
-  --color-store-accent: #245a47;
-  --color-store-link: #245a47;
+  --color-store-ink: #22211e;
+  --color-store-deep: #3d4937;
+  --color-store-accent: #59694b;
+  --color-store-link: #3d4937;
   --color-store-error: #991b1b;
-  --color-store-muted: #53615b;
+  --color-store-muted: #69675f;
   --color-store-wordmark: #ffffff;
-  --color-store-line: #dce3de;
-  --color-store-filters: #f0f3ef;
+  --color-store-line: #e5e1d8;
+  --color-store-filters: #f0ede5;
   --color-store-field: #a6b6ac;
-  --color-store-image: #f1f3f0;
+  --color-store-image: #eeeae1;
   --color-store-stock: #34473e;
-  --color-store-focus: #245a47;
+  --color-store-focus: #59694b;
   --color-store-focus-light: #e7f2ea;
   --color-store-disabled: #edf0ed;
   --color-store-disabled-ink: #5d6761;
@@ -108,6 +106,65 @@
 }
 
 @layer components {
+  .pressable {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pressable:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  }
+  .confirm-dialog {
+    animation: dialog-enter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .menu-enter {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .toast-enter {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 220ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+  @keyframes dialog-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pressable {
+      transition: none;
+    }
+    .confirm-dialog {
+      animation: none;
+    }
+    .menu-enter {
+      transform: none;
+      transition: opacity 120ms ease;
+    }
+    .toast-enter {
+      transform: none;
+      transition: opacity 120ms ease;
+    }
+  }
   .select-control {
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%2353615b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");

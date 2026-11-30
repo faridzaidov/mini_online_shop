@@ -23,12 +23,12 @@ export function CartLine({
   onRemove,
 }: CartLineProps) {
   return (
-    <article className="flex items-start gap-4 rounded-xl border border-store-line bg-store-surface p-4">
+    <article className="flex items-start gap-4 rounded-2xl border border-store-line bg-store-surface p-4 sm:p-5">
       <ProductImage
         imageUrl={item.imageUrl}
         name={item.name}
         loading="lazy"
-        className="size-22 shrink-0 overflow-hidden rounded-lg sm:size-28"
+        className="size-22 shrink-0 overflow-hidden rounded-xl sm:size-28"
       />
       <div className="min-w-0 flex-1 wrap-anywhere">
         <h2 className="text-base font-semibold">

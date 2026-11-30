@@ -25,10 +25,29 @@ export function useOrderStatus() {
     pending.map(({ id, status }) => [id, status]),
   );
 
-  const { mutate } = useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationKey: statusMutation.mutationKey,
     mutationFn: updateOrderStatus,
     retry: false,
+    onMutate: async (change) => {
+      await queryClient.cancelQueries({ queryKey: adminOrdersQueryKey });
+      const previous = queryClient.getQueriesData<AdminOrdersList>({
+        queryKey: adminOrdersQueryKey,
+      });
+      queryClient.setQueriesData<AdminOrdersList>(
+        { queryKey: adminOrdersQueryKey },
+        (list) =>
+          list && {
+            ...list,
+            orders: list.orders.map((order) =>
+              order.id === change.id
+                ? { ...order, status: change.status }
+                : order,
+            ),
+          },
+      );
+      return { previous };
+    },
     onSuccess: ({ order }) => {
       queryClient.setQueriesData<AdminOrdersList>(
         { queryKey: adminOrdersQueryKey },
@@ -49,7 +68,10 @@ export function useOrderStatus() {
       });
       showToast('Sifarişin statusu yeniləndi');
     },
-    onError: (error) => {
+    onError: (error, _change, context) => {
+      context?.previous.forEach(([key, value]) =>
+        queryClient.setQueryData(key, value),
+      );
       setError(
         error instanceof ApiError
           ? `Sifarişin statusu yenilənmədi. ${error.message}`
@@ -61,7 +83,7 @@ export function useOrderStatus() {
     },
   });
 
-  function changeStatus(change: OrderStatusChange) {
+  async function changeStatus(change: OrderStatusChange) {
     if (
       queryClient.isMutating({
         ...statusMutation,
@@ -69,11 +91,22 @@ export function useOrderStatus() {
           (state.variables as OrderStatusChange | undefined)?.id === change.id,
       })
     )
-      return;
+      return false;
 
     setError(undefined);
-    mutate(change);
+    try {
+      await mutateAsync(change);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
-  return { changeStatus, pendingStatuses, error };
+  return {
+    changeStatus,
+    pendingStatuses,
+    error,
+    isPending,
+    clearError: () => setError(undefined),
+  };
 }

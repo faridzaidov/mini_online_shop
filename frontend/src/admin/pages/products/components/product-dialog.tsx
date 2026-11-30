@@ -26,7 +26,7 @@ export function ProductDialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="m-auto max-h-[90vh] w-11/12 max-w-lg overflow-y-auto rounded-xl border border-store-line bg-store-surface p-5 text-store-ink backdrop:bg-black/40 sm:p-6"
+      className="confirm-dialog m-auto max-h-[90vh] w-11/12 max-w-lg overflow-y-auto rounded-2xl border border-store-line bg-store-surface p-6 text-store-ink shadow-xl backdrop:bg-black/40 sm:p-8"
       onCancel={(event) => {
         event.preventDefault();
         if (!pending) onDismiss();

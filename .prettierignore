@@ -4,3 +4,4 @@ coverage/
 .husky/_/
 package-lock.json
 /backend/generated/prisma/
+.agents/skills/

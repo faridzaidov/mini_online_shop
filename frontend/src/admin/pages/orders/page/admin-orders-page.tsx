@@ -1,4 +1,6 @@
 import { Button } from '../../../../shared/ui/button';
+import { useState } from 'react';
+import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog';
 import { Loader } from '../../../../shared/ui/loader';
 import { Pagination } from '../../../../shared/ui/pagination';
 import { Select } from '../../../../shared/ui/select';
@@ -8,14 +10,31 @@ import {
   statusClass,
 } from '../../../../shared/ui/ui-classes';
 import { OrdersTable } from '../components/orders-table';
-import { orderStatuses, orderStatusLabels } from '../model/admin-orders-types';
+import {
+  orderStatuses,
+  orderStatusLabels,
+  type AdminOrder,
+  type OrderStatusChange,
+} from '../model/admin-orders-types';
 import { useAdminOrders } from '../model/use-admin-orders';
 import { useOrderStatus } from '../model/use-order-status';
+
+function focusOrderStatus(id: string) {
+  const controls = document.querySelectorAll<HTMLSelectElement>(
+    `select[aria-label="Sifariş statusu ${id}"]`,
+  );
+  [...controls].find((control) => control.getClientRects().length > 0)?.focus();
+}
 
 export function AdminOrdersPage() {
   const { query, sorting, onSortingChange, status, setStatus, setPage } =
     useAdminOrders();
-  const { changeStatus, pendingStatuses, error } = useOrderStatus();
+  const { changeStatus, pendingStatuses, error, isPending, clearError } =
+    useOrderStatus();
+  const [candidate, setCandidate] = useState<{
+    order: AdminOrder;
+    change: OrderStatusChange;
+  } | null>(null);
 
   return (
     <main className={pageClass}>
@@ -64,7 +83,16 @@ export function AdminOrdersPage() {
             sorting={sorting}
             onSortingChange={onSortingChange}
             pendingStatuses={pendingStatuses}
-            onStatusChange={(change) => void changeStatus(change)}
+            onStatusChange={(change) => {
+              const order = query.data.orders.find(
+                (item) => item.id === change.id,
+              );
+              if (order) {
+                focusOrderStatus(change.id);
+                clearError();
+                setCandidate({ order, change });
+              }
+            }}
           />
           <Pagination
             page={query.data.page}
@@ -76,6 +104,36 @@ export function AdminOrdersPage() {
           />
         </>
       )}
+      <ConfirmDialog
+        open={Boolean(candidate)}
+        title="Sifariş statusunu dəyiş"
+        description={
+          candidate
+            ? `Sifariş № ${candidate.order.id}: ${orderStatusLabels[candidate.order.status]} → ${orderStatusLabels[candidate.change.status]}. Davam etmək istəyirsiniz?`
+            : ''
+        }
+        confirmLabel={
+          candidate?.change.status === 'cancelled'
+            ? 'Sifarişi ləğv et'
+            : 'Statusu dəyiş'
+        }
+        destructive={candidate?.change.status === 'cancelled'}
+        pending={isPending}
+        error={candidate ? error : undefined}
+        onCancel={() => {
+          const id = candidate?.order.id;
+          setCandidate(null);
+          requestAnimationFrame(() => {
+            if (id) focusOrderStatus(id);
+          });
+        }}
+        onConfirm={() => {
+          if (candidate)
+            void changeStatus(candidate.change).then((success) => {
+              if (success) setCandidate(null);
+            });
+        }}
+      />
     </main>
   );
 }

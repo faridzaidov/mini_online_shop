@@ -3,11 +3,10 @@ import { useState } from 'react';
 import { AccountMenu } from './account-menu';
 import { useAuthStore } from '../shared/auth/auth-store';
 import { useCartItems } from '../shared/cart/cart-store';
-import { ThemeToggle } from '../shared/theme/theme-toggle';
 import { focusClass, storeContainerClass } from '../shared/ui/ui-classes';
 
-const desktopLinkClass = `${focusClass} rounded-md px-2 py-2 text-sm hover:text-store-link`;
-const mobileLinkClass = `${focusClass} flex min-h-10 items-center justify-center rounded-md border border-store-line text-sm`;
+const desktopLinkClass = `${focusClass} rounded-md px-3 py-2 text-sm font-medium hover:text-store-link`;
+const mobileLinkClass = `${focusClass} flex min-h-11 items-center rounded-lg px-4 text-sm font-medium hover:bg-store-filters`;
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,7 +56,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="relative z-50 border-b border-store-line bg-store-surface">
+      <header className="relative z-50 border-b border-store-line bg-store-canvas">
         <div
           className={`${storeContainerClass} flex min-h-18 items-center gap-4 md:min-h-20 justify-between`}
         >
@@ -67,7 +66,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="store-mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`${focusClass} flex size-10 shrink-0 items-center justify-center rounded-md text-xl md:hidden`}
+            className={`${focusClass} pressable flex size-10 shrink-0 items-center justify-center rounded-lg text-xl md:hidden`}
           >
             <span aria-hidden="true" className="text-base leading-none">
               {menuOpen ? '×' : '☰'}
@@ -76,54 +75,67 @@ export function SiteHeader() {
           <Link
             to="/"
             onClick={closeMenu}
-            className={`${focusClass}  text-base font-bold tracking-tight whitespace-nowrap md:mr-20 md:text-lg lg:mr-40`}
+            className={`${focusClass} whitespace-nowrap font-display text-2xl font-bold tracking-tight md:text-3xl`}
           >
-            Mini mağaza
+            mini<span className="text-store-accent">.</span>
           </Link>
           <nav
-            className="hidden items-center gap-3 md:flex"
+            className="hidden flex-1 items-center justify-center gap-3 md:flex"
             aria-label="Mağaza"
           >
-            <Link to="/" className={desktopLinkClass}>
+            <Link
+              to="/"
+              className={desktopLinkClass}
+              activeOptions={{ exact: true }}
+              activeProps={{
+                className: 'text-store-accent underline underline-offset-8',
+              }}
+            >
               Kataloq
             </Link>
             {userId && (
-              <Link to="/orders/my" className={desktopLinkClass}>
+              <Link
+                to="/orders/my"
+                className={desktopLinkClass}
+                activeProps={{
+                  className: 'text-store-accent underline underline-offset-8',
+                }}
+              >
                 Sifarişlərim
               </Link>
             )}
           </nav>
 
-          <div className=" flex items-center gap-2">
-            <div className="hidden md:block">
-              <ThemeToggle />
-            </div>
+          <div className="flex items-center gap-2">
             <Link
               to="/cart"
               onClick={closeMenu}
-              className={`${focusClass} flex min-h-10 items-center gap-3 rounded-lg bg-store-filters px-3 text-sm hover:text-store-link`}
+              className={`${focusClass} pressable flex min-h-10 items-center gap-3 rounded-lg bg-store-filters px-3 text-sm hover:text-store-link`}
             >
               Səbət
               <span className="min-w-4 text-center font-semibold tabular-nums">
                 {itemCount}
               </span>
             </Link>
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className={`${desktopLinkClass} hidden md:block`}
-              >
-                Admin
-              </Link>
-            )}
             {userId ? (
-              <AccountMenu />
+              <AccountMenu onOpen={closeMenu} />
             ) : (
               <Link
                 to="/login"
-                className={`${desktopLinkClass} hidden md:block`}
+                aria-label="Hesaba giriş"
+                className={`${focusClass} pressable grid size-10 place-items-center rounded-lg border border-store-line bg-store-surface hover:bg-store-filters`}
               >
-                Giriş
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path d="M5 20c.5-3.4 3.2-5.5 7-5.5s6.5 2.1 7 5.5" />
+                </svg>
               </Link>
             )}
           </div>
@@ -132,13 +144,9 @@ export function SiteHeader() {
           <nav
             id="store-mobile-menu"
             aria-label="Mobil menyu"
-            className="absolute inset-x-0 top-full grid gap-2 border-b border-store-line bg-store-surface px-5 py-4 shadow-lg md:hidden"
+            className="menu-enter absolute inset-x-0 top-full grid gap-1 border-b border-store-line bg-store-surface px-5 py-4 shadow-md md:hidden"
           >
             {mobileLinks()}
-            <div className="flex items-center justify-between rounded-md border border-store-line px-3 py-1 text-sm">
-              <span>Qaranlıq rejim</span>
-              <ThemeToggle />
-            </div>
             <button
               type="button"
               className={`${mobileLinkClass} cursor-pointer`}

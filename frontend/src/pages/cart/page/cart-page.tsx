@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useAuthStore } from '../../../shared/auth/auth-store';
 import { useCartItems, useCartStore } from '../../../shared/cart/cart-store';
 import {
@@ -14,12 +15,19 @@ import {
   textLinkClass,
 } from '../../../shared/ui/ui-classes';
 import { CartLine } from '../components/cart-line';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
 
 export function CartPage() {
   const userId = useAuthStore((state) => state.session?.user.id);
   const items = useCartItems(userId);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const removeProduct = useCartStore((state) => state.removeProduct);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const [removeItem, setRemoveItem] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [clearOpen, setClearOpen] = useState(false);
 
   if (!userId) return null;
 
@@ -31,7 +39,18 @@ export function CartPage() {
 
   return (
     <main className={pageClass}>
-      <h1 className={pageTitleClass}>Səbət</h1>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h1 className={`${pageTitleClass} mb-0`}>Səbət</h1>
+        {lines.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setClearOpen(true)}
+            className="text-sm font-semibold text-store-error underline underline-offset-4"
+          >
+            Səbəti boşalt
+          </button>
+        )}
+      </div>
       {lines.length === 0 ? (
         <div className={statusClass}>
           <p>Səbət boşdur.</p>
@@ -50,13 +69,15 @@ export function CartPage() {
                   onQuantityChange={(quantity) =>
                     setQuantity(userId, item.id, quantity)
                   }
-                  onRemove={() => removeProduct(userId, item.id)}
+                  onRemove={() =>
+                    setRemoveItem({ id: item.id, name: item.name })
+                  }
                 />
               </li>
             ))}
           </ul>
           <section
-            className="rounded-xl border border-store-line bg-store-surface p-5 shadow-sm"
+            className="rounded-2xl border border-store-line bg-store-surface p-6"
             aria-labelledby="cart-total"
           >
             <h2 id="cart-total" className="text-lg font-semibold">
@@ -77,6 +98,30 @@ export function CartPage() {
           </section>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(removeItem)}
+        title="Məhsulu sil"
+        description={`“${removeItem?.name ?? ''}” məhsulunu səbətdən silmək istəyirsiniz?`}
+        confirmLabel="Məhsulu sil"
+        destructive
+        onCancel={() => setRemoveItem(null)}
+        onConfirm={() => {
+          if (removeItem) removeProduct(userId, removeItem.id);
+          setRemoveItem(null);
+        }}
+      />
+      <ConfirmDialog
+        open={clearOpen}
+        title="Səbəti boşalt"
+        description="Səbətdəki bütün məhsulları silmək istəyirsiniz?"
+        confirmLabel="Səbəti boşalt"
+        destructive
+        onCancel={() => setClearOpen(false)}
+        onConfirm={() => {
+          clearCart(userId);
+          setClearOpen(false);
+        }}
+      />
     </main>
   );
 }

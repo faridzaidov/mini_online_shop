@@ -33,9 +33,14 @@ export function AuthForm({
 }: AuthFormProps) {
   return (
     <main className={pageClass}>
-      <div className="mx-auto max-w-md rounded-xl border border-store-line bg-store-surface p-5 sm:p-8">
-        <h1 className={`${titleClass} text-2xl`}>{title}</h1>
-        <p className="mt-3 mb-8 text-sm text-store-muted">{subtitle}</p>
+      <div className="mx-auto max-w-md rounded-3xl border border-store-line bg-store-surface p-7 sm:p-10">
+        <p className="mb-4 text-xs font-semibold tracking-[0.16em] text-store-accent uppercase">
+          Mini hesab
+        </p>
+        <h1 className={`${titleClass} text-4xl`}>{title}</h1>
+        <p className="mt-3 mb-8 text-sm leading-6 text-store-muted">
+          {subtitle}
+        </p>
         <form
           className="grid gap-4"
           noValidate

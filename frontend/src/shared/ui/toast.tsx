@@ -29,7 +29,10 @@ export function Toast() {
       aria-atomic="true"
     >
       {notice && (
-        <p className="max-w-sm rounded-lg bg-store-deep px-4 py-3 text-sm font-semibold text-white shadow-lg">
+        <p
+          key={notice.message}
+          className="toast-enter max-w-sm rounded-lg bg-store-deep px-4 py-3 text-sm font-semibold text-white shadow-lg"
+        >
           {notice.message}
         </p>
       )}

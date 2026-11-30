@@ -1,4 +1,4 @@
-import { focusClass } from '../../../shared/ui/ui-classes';
+import { fieldClass, focusClass } from '../../../shared/ui/ui-classes';
 import { Select } from '../../../shared/ui/select';
 import { priceRangeError } from '../model/catalog-price';
 
@@ -43,9 +43,9 @@ export function CatalogFilters({
     <div
       role="search"
       aria-label="Məhsul filtrləri"
-      className="mb-[20px] grid grid-cols-2 gap-x-[12px] gap-y-[12px] min-[640px]:grid-cols-[160px_160px_minmax(0,1fr)] min-[640px]:gap-x-[16px] min-[1024px]:grid-cols-[192px_192px_minmax(0,1fr)]"
+      className="mb-7 grid grid-cols-2 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)]"
     >
-      <label className="relative col-span-2 block w-full min-[640px]:col-span-3">
+      <label className="relative col-span-full block w-full">
         <span className="sr-only">Məhsul axtarışı</span>
         <svg
           aria-hidden="true"
@@ -53,7 +53,7 @@ export function CatalogFilters({
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
-          className="pointer-events-none absolute top-1/2 left-[16px] size-[20px] -translate-y-1/2 text-store-muted"
+          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-store-muted"
         >
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="m15.5 15.5 5 5" />
@@ -63,14 +63,14 @@ export function CatalogFilters({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Məhsul axtar..."
-          className={`${focusClass} min-h-[48px] w-full rounded-[8px] border border-store-line bg-store-surface pr-[16px] pl-[48px] text-[14px] placeholder:text-store-muted`}
+          className={`${fieldClass} min-h-12 pl-12 text-sm`}
         />
       </label>
 
       <div
         role="group"
         aria-label="Kateqoriyalar"
-        className="col-span-2 flex gap-[8px] overflow-x-auto pb-[4px] min-[640px]:col-span-3"
+        className="col-span-full flex gap-2 overflow-x-auto pb-1"
       >
         {options.map(({ label, value }) => (
           <button
@@ -78,7 +78,7 @@ export function CatalogFilters({
             type="button"
             aria-pressed={category === value}
             onClick={() => onCategoryChange(value)}
-            className={`${focusClass} min-h-[40px] shrink-0 cursor-pointer rounded-[8px] border px-[16px] text-[14px] whitespace-nowrap ${category === value ? 'border-store-accent bg-store-accent text-white' : 'border-store-line bg-store-surface text-store-muted hover:border-store-accent hover:text-store-link'}`}
+            className={`${focusClass} pressable min-h-10 shrink-0 cursor-pointer rounded-full border px-4 text-sm whitespace-nowrap ${category === value ? 'border-store-accent bg-store-accent text-white' : 'border-store-line bg-store-surface text-store-muted hover:border-store-accent hover:text-store-link'}`}
           >
             {label}
           </button>
@@ -86,8 +86,8 @@ export function CatalogFilters({
       </div>
 
       <div className="contents">
-        <label className="block min-w-0 pt-[8px] text-[14px] text-store-ink">
-          <span className="mb-[6px] block">Min. qiymət (AZN)</span>
+        <label className="block min-w-0 text-sm text-store-ink">
+          <span className="mb-2 block">Min. qiymət (AZN)</span>
           <input
             type="text"
             inputMode="decimal"
@@ -95,11 +95,11 @@ export function CatalogFilters({
             onChange={(event) => onMinPriceChange(event.target.value)}
             placeholder="0"
             aria-invalid={Boolean(priceError)}
-            className={`${focusClass} min-h-[44px] w-full rounded-[8px] border border-store-line bg-store-surface px-[12px] text-[14px] text-store-ink min-[1024px]:max-w-[192px]`}
+            className={`${fieldClass} text-sm`}
           />
         </label>
-        <label className="block min-w-0 pt-[8px] text-[14px] text-store-ink">
-          <span className="mb-[6px] block">Maks. qiymət (AZN)</span>
+        <label className="block min-w-0 text-sm text-store-ink">
+          <span className="mb-2 block">Maks. qiymət (AZN)</span>
           <input
             type="text"
             inputMode="decimal"
@@ -107,11 +107,11 @@ export function CatalogFilters({
             onChange={(event) => onMaxPriceChange(event.target.value)}
             placeholder="İstənilən"
             aria-invalid={Boolean(priceError)}
-            className={`${focusClass} min-h-[44px] w-full rounded-[8px] border border-store-line bg-store-surface px-[12px] text-[14px] text-store-ink min-[1024px]:max-w-[192px]`}
+            className={`${fieldClass} text-sm`}
           />
         </label>
-        <label className="col-span-2 block min-w-0 pt-[8px] text-[14px] text-store-ink min-[640px]:col-span-1 min-[640px]:w-[256px] min-[640px]:justify-self-end min-[1024px]:w-[288px]">
-          <span className="mb-[6px] block">Sıralama</span>
+        <label className="col-span-2 block min-w-0 text-sm text-store-ink lg:col-span-1">
+          <span className="mb-2 block">Sıralama</span>
           <Select
             className="w-full"
             value={sort ?? ''}
@@ -129,10 +129,7 @@ export function CatalogFilters({
         </label>
       </div>
       {priceError && (
-        <p
-          className="col-span-2 text-[14px] text-store-error min-[640px]:col-span-3"
-          role="alert"
-        >
+        <p className="col-span-full text-sm text-store-error" role="alert">
           {priceError}
         </p>
       )}
