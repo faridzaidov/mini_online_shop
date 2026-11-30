@@ -22,10 +22,12 @@ export async function apiRequest<T>(
   const { requiresAuth, expectedStatus, ...init } = options;
   const token = useAuthStore.getState().session?.token;
   const headers = new Headers(init.headers);
+  const apiBaseUrl =
+    import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const response = await fetch(path, { ...init, headers });
+  const response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers });
   if (response.ok) {
     if (expectedStatus !== undefined && response.status !== expectedStatus) {
       throw new ApiError(response.status, 'Server gözlənilməz cavab qaytardı.');
