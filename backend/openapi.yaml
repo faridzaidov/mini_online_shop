@@ -1,0 +1,745 @@
+openapi: 3.0.3
+info:
+  title: Mini mağaza API
+  version: 1.0.0
+  description: Məhsul kataloqu, istifadəçi girişi və sifarişlər üçün REST API.
+servers:
+  - url: /
+    description: Sənədin açıldığı server
+tags:
+  - name: Sistem
+  - name: Giriş
+  - name: Məhsullar
+  - name: Sifarişlər
+
+paths:
+  /api/health:
+    get:
+      tags: [Sistem]
+      summary: Backend-in işlədiyini yoxla
+      operationId: getHealth
+      responses:
+        '200':
+          description: Backend işləyir.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /api/auth/register:
+    post:
+      tags: [Giriş]
+      summary: İstifadəçi qeydiyyatı
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+      responses:
+        '201':
+          description: Hesab yaradıldı; giriş üçün ayrıca login sorğusu göndərin.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/login:
+    post:
+      tags: [Giriş]
+      summary: Giriş və JWT tokeni al
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Giriş uğurludur. Tokenin müddəti 1 saatdır.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/products:
+    get:
+      tags: [Məhsullar]
+      summary: Məhsulları axtar, süz və sırala
+      operationId: listProducts
+      parameters:
+        - name: q
+          in: query
+          description: Məhsul adında hərf böyüklüyünə həssas olmayan axtarış.
+          schema:
+            type: string
+            minLength: 1
+        - name: category
+          in: query
+          schema:
+            type: string
+            minLength: 1
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [name, price, stock, category, createdAt]
+            default: name
+        - $ref: '#/components/parameters/SortOrderAsc'
+      responses:
+        '200':
+          description: Səhifələnmiş məhsullar və kateqoriyalar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Məhsullar]
+      summary: Məhsul əlavə et
+      operationId: createProduct
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Məhsul yaradıldı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      tags: [Məhsullar]
+      summary: Məhsulun detalları
+      operationId: getProduct
+      responses:
+        '200':
+          description: Məhsul tapıldı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Məhsullar]
+      summary: Məhsulu yenilə
+      operationId: updateProduct
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '200':
+          description: Məhsul yeniləndi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Məhsullar]
+      summary: Məhsulu sil
+      operationId: deleteProduct
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Məhsul silindi; cavab gövdəsi yoxdur.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/orders:
+    post:
+      tags: [Sifarişlər]
+      summary: Sifariş yarat
+      description: Qiymət və stok serverdə bazanın cari məlumatlarına əsasən yoxlanır.
+      operationId: createOrder
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '201':
+          description: Sifariş yaradıldı və məhsulların stoku azaldıldı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/OrderProductError'
+        '409':
+          $ref: '#/components/responses/OrderProductError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      tags: [Sifarişlər]
+      summary: Bütün sifarişləri göstər (admin)
+      operationId: listOrders
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [createdAt, totalPrice, status]
+            default: createdAt
+        - $ref: '#/components/parameters/SortOrderDesc'
+      responses:
+        '200':
+          description: Səhifələnmiş sifariş siyahısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrdersResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/orders/my:
+    get:
+      tags: [Sifarişlər]
+      summary: Öz sifarişlərimi göstər
+      operationId: listMyOrders
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: İstifadəçinin bütün sifarişləri, ən yenidən köhnəyə.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyOrdersResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/orders/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    patch:
+      tags: [Sifarişlər]
+      summary: Sifariş statusunu yenilə (admin)
+      description: Ləğv ediləndə stok bərpa olunur; ləğv geri götürüləndə yenidən azalır.
+      operationId: updateOrderStatus
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderStatusInput'
+      responses:
+        '200':
+          description: Status yeniləndi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/OrderProductError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: POST /api/auth/login cavabındakı token. Admin əməliyyatları ADMIN rolu tələb edir.
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 12
+    SortOrderAsc:
+      name: sortOrder
+      in: query
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: asc
+    SortOrderDesc:
+      name: sortOrder
+      in: query
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+    ProductId:
+      name: id
+      in: path
+      required: true
+      description: Məhsulun UUID-si.
+      schema:
+        type: string
+        format: uuid
+    OrderId:
+      name: id
+      in: path
+      required: true
+      description: Sifarişin UUID-si.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Sorğu məlumatı yanlışdır.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Giriş tokeni yoxdur və ya etibarsızdır; login üçün email və ya şifrə yanlışdır.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: ADMIN rolu tələb olunur.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resurs tapılmadı.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Resurs artıq mövcuddur.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    OrderProductError:
+      description: Sifarişdəki məhsul tapılmadı və ya stok əməliyyatı mümkün olmadı.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/OrderProductError'
+    ServerError:
+      description: Daxili server xətası.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    OrderProductError:
+      type: object
+      required: [message, productId]
+      properties:
+        message:
+          type: string
+        productId:
+          type: string
+          format: uuid
+    Role:
+      type: string
+      enum: [USER, ADMIN]
+    OrderStatus:
+      type: string
+      enum: [pending, confirmed, delivered, cancelled]
+    Money:
+      type: string
+      pattern: '^\d+\.\d{2}$'
+      example: '49.90'
+      description: İki onluq rəqəmli məbləğ; pul vahidi AZN.
+    PublicUser:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+        createdAt:
+          type: string
+          format: date-time
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+    RegisterResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/PublicUser'
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+          description: Bir saat etibarlı JWT giriş tokeni.
+        user:
+          $ref: '#/components/schemas/PublicUser'
+    ProductInput:
+      type: object
+      required: [name, price, stock, category, imageUrl]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        price:
+          type: string
+          pattern: '^\d{1,10}(\.\d{1,2})?$'
+          example: '49.90'
+        stock:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        category:
+          type: string
+          minLength: 1
+        imageUrl:
+          type: string
+          format: uri
+          description: HTTP və ya HTTPS şəkil ünvanı; fayl yükləməsi yoxdur.
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/ProductInput'
+        - type: object
+          required: [id, createdAt, updatedAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            price:
+              $ref: '#/components/schemas/Money'
+            description:
+              type: string
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+    ProductList:
+      type: object
+      required: [items, total, page, pageSize, categories]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        categories:
+          type: array
+          items:
+            type: string
+    OrderItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    OrderInput:
+      type: object
+      required: [name, phone, address, items]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        phone:
+          type: string
+          description: 7–15 rəqəmli telefon nömrəsi; boşluq, mötərizə və tire qəbul olunur.
+          example: '+994 50 123 45 67'
+        address:
+          type: string
+          minLength: 1
+        items:
+          type: array
+          minItems: 1
+          description: Hər məhsul yalnız bir dəfə göstərilməlidir. Qiyməti server hesablayır.
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+    OrderItem:
+      type: object
+      required: [id, productId, productName, imageUrl, quantity, unitPrice]
+      properties:
+        id:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        quantity:
+          type: integer
+          minimum: 1
+        unitPrice:
+          $ref: '#/components/schemas/Money'
+    CreatedOrder:
+      type: object
+      required:
+        [id, userId, name, phone, address, totalPrice, status, createdAt, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        totalPrice:
+          $ref: '#/components/schemas/Money'
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        createdAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+    CreatedOrderResponse:
+      type: object
+      required: [order]
+      properties:
+        order:
+          $ref: '#/components/schemas/CreatedOrder'
+    MyOrder:
+      type: object
+      required: [id, createdAt, status, totalPrice, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalPrice:
+          $ref: '#/components/schemas/Money'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+    MyOrdersResponse:
+      type: object
+      required: [orders]
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyOrder'
+    AdminOrder:
+      type: object
+      required: [id, name, createdAt, status, totalPrice]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalPrice:
+          $ref: '#/components/schemas/Money'
+    AdminOrderResponse:
+      type: object
+      required: [order]
+      properties:
+        order:
+          $ref: '#/components/schemas/AdminOrder'
+    AdminOrdersResponse:
+      type: object
+      required: [orders, total, page, pageSize]
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminOrder'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+    OrderStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/OrderStatus'

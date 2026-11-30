@@ -70,6 +70,10 @@ Admin həmin email və şifrə ilə `/login` səhifəsindən daxil olub `/admin`
 
 Frontend API sorğularını Render-ə göndərir, backend isə Neon bazası ilə işləyir. Deploy zamanı migrasiyalar tətbiq olunur; mövcud məhsullar yeni deploy zamanı yenidən yaradılmır.
 
+## API sənədləşdirməsi
+
+Backend işə düşəndə Swagger UI lokalda `http://127.0.0.1:3000/api/docs`, deploy-dan sonra isə `https://mini-online-shop.onrender.com/api/docs` ünvanında açılır. OpenAPI sənədi `/api/openapi.json` endpointində və [backend/openapi.yaml](backend/openapi.yaml) faylında mövcuddur. Swagger UI-də qorunan endpointləri yoxlamaq üçün əvvəlcə login edin, sonra alınan tokeni **Authorize** bölməsinə daxil edin; admin əməliyyatları `ADMIN` rolu tələb edir.
+
 ## Əsas funksiyalar və API
 
 - Kataloqda ada görə gecikdirilmiş axtarış, kateqoriya filtri, qiymətə görə sıralama və səhifələmə var. Məhsul detalında stok həddinə uyğun miqdar seçilir.
@@ -87,7 +91,7 @@ Admin endpointləri `ADMIN` rolu və `Authorization: Bearer <token>` tələb edi
 
 ## Yerinə yetirilməyən hissələr və səbəbi
 
-PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq göstərilən avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, Swagger/OpenAPI, qiymət aralığı filtri, şəkil faylı yükləmə, dark mode və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
+PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq göstərilən avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, qiymət aralığı filtri, şəkil faylı yükləmə, dark mode və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
 
 ## İşə sərf olunan təxmini vaxt
 

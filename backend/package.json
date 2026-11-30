@@ -16,12 +16,15 @@
     "@prisma/client": "^7.0.0",
     "cors": "^2.8.6",
     "express": "^5.0.0",
-    "jose": "^6.2.18"
+    "jose": "^6.2.18",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
+    "@types/swagger-ui-express": "^4.1.8",
     "prisma": "^7.0.0",
     "tsx": "^4.0.0"
   }
