@@ -1,155 +1,98 @@
-# Mini mağaza
+# Mini onlayn mağaza
 
-`frontend/` React, Vite və TypeScript, `backend/` isə Express və TypeScript workspace-idir.
+Məhsul kataloqu, səbət və sifariş axını olan veb tətbiq. İstifadəçi məhsullara baxa, qeydiyyatdan keçə, sifariş verə və öz sifarişlərini izləyə bilir. Admin məhsulları idarə edir və sifariş statuslarını dəyişir.
+
+## Texnologiyalar və seçim səbəbi
+
+| Hissə                         | Texnologiyalar                                                | Səbəb                                                                                   |
+| ----------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Frontend                      | React, Vite, TypeScript (`strict`), Tailwind CSS              | Komponent əsaslı və responsive interfeys.                                               |
+| Routing və server məlumatları | TanStack Router, TanStack Query                               | URL-də tipli kataloq filtrləri, qorunan marşrutlar, keş və yenilənmə.                   |
+| Formlar və admin cədvəlləri   | TanStack Form, Zod, TanStack Table                            | Forma validasiyası və serverdə səhifələnən cədvəllər.                                   |
+| Sessiya və səbət              | Zustand, `localStorage`                                       | Səhifə yenilənəndə səbətin və sessiyanın saxlanması.                                    |
+| Backend                       | Node.js, Express, TypeScript                                  | Frontend və API-də eyni dil; sadə REST marşrutları və aydın controller/service bölgüsü. |
+| Verilənlər bazası və giriş    | PostgreSQL, Prisma, JWT (`jose`), Node.js `crypto` (`scrypt`) | Relasiyalı sifariş məlumatları, migrasiyalar və rol əsaslı giriş.                       |
 
 ## Lokal işə salma
 
-Node.js 22.13+ (22.x seriyası) və ya 24+, həmçinin npm lazımdır. Repo kökündə asılılıqları quraşdırın:
+**Tələblər:** Node.js 22.13+ (22.x) və ya 24+, npm, PostgreSQL 13+.
 
-```sh
-npm ci
-```
+1. Repo kökündə asılılıqları quraşdırın və mühit faylını yaradın:
 
-Frontend və backend-i ayrı terminallarda, repo kökündən başladın:
+   ```sh
+   npm ci
+   cp backend/.env.example backend/.env
+   ```
 
-```sh
-npm run dev -w frontend
-```
+2. PostgreSQL-də boş `mini_store` bazası və ona giriş hüququ olan istifadəçi yaradın. `backend/.env` faylındakı `DATABASE_URL` dəyərini öz bağlantınıza uyğunlaşdırın. `JWT_SECRET` üçün ən azı 32 baytlıq təsadüfi açar yaradın:
 
-```sh
-npm run dev -w backend
-```
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
 
-Frontend standart olaraq `http://localhost:5173` ünvanında açılır. Backend üçün standart port `3000`-dir. Portu dəyişmək üçün `backend/.env.example` faylını `backend/.env` kimi kopyalayıb `PORT` dəyərini yeniləyin.
+   Çıxan dəyəri `backend/.env` faylında `JWT_SECRET` kimi yazın. `.env` faylını repoya əlavə etməyin.
 
-Kataloq `/` ünvanında açılır. Vite `/api` sorğularını standart olaraq `http://127.0.0.1:3000` ünvanına yönləndirir. Backend başqa portda işləyirsə, frontend-i, məsələn, `API_PROXY_TARGET=http://127.0.0.1:3001 npm run dev -w frontend` ilə başladın.
+3. Migrasiyaları tətbiq edin və üç nümunə məhsulu əlavə edin:
 
-```sh
-curl -i http://127.0.0.1:3000/api/health
-```
+   ```sh
+   npm run db:migrate -w backend
+   npm run db:seed -w backend
+   ```
 
-Gözlənilən cavab HTTP `200` və `{"status":"ok"}`-dur.
+4. İki ayrı terminalda backend və frontend-i başladın:
 
-## Lokal PostgreSQL bazası
+   ```sh
+   npm run dev -w backend
+   ```
 
-PostgreSQL 13 və ya daha yeni versiyada lokal inkişaf bazası yaradın. `backend/.env.example` faylını `backend/.env` kimi kopyalayın və `DATABASE_URL` dəyərini lokal bazaya uyğun yeniləyin.
+   ```sh
+   npm run dev -w frontend
+   ```
 
-Repo kökündən bu ardıcıllıqla işlədin:
+5. `http://localhost:5173` ünvanını açın. Backend standart olaraq `http://127.0.0.1:3000` ünvanındadır; `GET /api/health` uğurlu halda `{"status":"ok"}` qaytarır. Backend portunu dəyişsəniz, frontend-i `API_PROXY_TARGET=http://127.0.0.1:<port> npm run dev -w frontend` ilə başladın.
 
-```sh
-npm run db:generate -w backend
-npm run db:migrate -w backend
-npm run db:seed -w backend
-```
+### Admin hesabı
 
-`db:generate` Prisma Client-i yaradır və `npm ci` zamanı avtomatik işləyir. `db:migrate` mövcud migrasiyaları tətbiq edir. `db:seed` nümunə məhsulları sabit identifikatorlarla əlavə edir və mövcud sətrləri qoruyur.
-
-## Məhsul API-si
-
-`GET /api/products` aşağıdakı istəyə bağlı sorğu parametrlərini qəbul edir.
-
-| Parametr    | Təyinatı                                                              |
-| ----------- | --------------------------------------------------------------------- |
-| `q`         | Məhsul adında böyük-kiçik hərf fərqi olmadan mətn axtarır.            |
-| `category`  | Kateqoriya adına dəqiq uyğunluğu yoxlayır.                            |
-| `page`      | Müsbət tam ədəd. Standart dəyər `1`-dir.                              |
-| `pageSize`  | `1`–`100` aralığında tam ədəd. Standart dəyər `12`-dir.               |
-| `sortBy`    | `name`, `price`, `stock` və ya `category`. Standart dəyər `name`-dir. |
-| `sortOrder` | `asc` və ya `desc`. Standart dəyər `asc`-dir.                         |
-
-Filtrlər birlikdə tətbiq olunur. Sıralama səhifələmədən əvvəl aparılır. Sıralama sahəsi eyni olduqda ID üzrə artan sıra tətbiq olunur. Cavabda `items`, filtrə uyğun məhsul sayı `total`, sorğunun `page` və `pageSize` dəyərləri, eləcə də bütün bazadakı unikal `categories` qaytarılır. Boş nəticə HTTP `200` və `items: []` qaytarır. Yanlış parametrlər HTTP `400` qaytarır.
-
-`GET /api/products/:id` bir məhsulu qaytarır. Yanlış UUID formatı HTTP `400`, tapılmayan məhsul HTTP `404` qaytarır. Hər iki endpoint `price` sahəsini JSON-da iki onluq rəqəmli string kimi qaytarır (məsələn, `"49.90"`).
-
-### Məhsul idarəetməsi
-
-Aşağıdakı endpointlər `Authorization: Bearer <token>` başlığı və `ADMIN` rolu tələb edir. Token olmadıqda və ya etibarsız olduqda `401`, adi istifadəçi üçün `403` qaytarılır.
-
-| Endpoint                   | Uğurlu cavab               |
-| -------------------------- | -------------------------- |
-| `POST /api/products`       | `201` və yaradılmış məhsul |
-| `PUT /api/products/:id`    | `200` və yenilənmiş məhsul |
-| `DELETE /api/products/:id` | Boş gövdə ilə `204`        |
-
-POST və PUT JSON gövdəsində `name`, `price`, `stock`, `category` və `imageUrl` tələb olunur. Ad 1–100 simvol, kateqoriya boş olmayan mətn, `imageUrl` isə HTTP və ya HTTPS ünvanı olmalıdır. `price` müsbət ədəd və ya decimal string ola bilər. Tam hissədə ən çox 10, onluq hissədə isə ən çox 2 rəqəm qəbul olunur. `stock` `0`–`2147483647` aralığında tam ədəddir. `description` mətn və ya `null` ola bilər. Sahə göndərilmədikdə `null` saxlanılır. Yazma cavablarında `price` iki onluq rəqəmli string-dir. Yanlış sahə və ya ID üçün `400`, mövcud olmayan məhsul üçün `404` qaytarılır.
-
-## Qeydiyyat və giriş API-si
-
-JWT imzalamaq və yoxlamaq üçün `backend/.env` faylında `JWT_SECRET` təyin edin. Açar ən azı 32 bayt olmalıdır. Təsadüfi dəyər yaratmaq üçün aşağıdakı əmri işlədin və çıxışı `JWT_SECRET` dəyəri kimi yalnız lokal `.env` faylına yazın.
-
-```sh
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
-| Endpoint                  | JSON sorğusu                | Cavab                                                                        |
-| ------------------------- | --------------------------- | ---------------------------------------------------------------------------- |
-| `POST /api/auth/register` | `name`, `email`, `password` | `201` və `{ user }`, yanlış məlumat üçün `400`, təkrar email üçün `409`.     |
-| `POST /api/auth/login`    | `email`, `password`         | `200` və `{ token, user }`, yanlış email və ya şifrə üçün eyni `401` mesajı. |
-
-Ad boşluqlar təmizləndikdən sonra 1–100, şifrə isə 8–128 simvol olmalıdır. Email kiçik hərflərə çevrilir və kənar boşluqlar təmizlənir. Yeni hesab `USER` rolu ilə yaranır. `user` obyekti `id`, `name`, `email`, `role` və `createdAt` sahələrini ehtiva edir.
-
-JWT bir saat qüvvədədir. Qorunan marşrutlar üçün `Authorization: Bearer <token>` başlığı istifadə olunur. Middleware etibarsız, vaxtı bitmiş və ya göndərilməmiş token üçün `401`, admin icazəsi tələb olunan əməliyyatda `USER` rolu üçün `403` qaytarır.
-
-### Lokal admin hesabı
-
-Migrasiyaları tətbiq etdikdən sonra `ADMIN_EMAIL` və `ADMIN_PASSWORD` dəyərlərini mühitdə və ya lokal `backend/.env` faylında təyin edin. İstəyə bağlı `ADMIN_NAME` üçün standart dəyər `Admin`-dir. Şifrə qeydiyyatdakı kimi 8–128 simvol olmalıdır.
+Admin qeydiyyatı açıq deyil. Migrasiyadan sonra `backend/.env` faylına `ADMIN_EMAIL` və ən azı 8 simvolluq `ADMIN_PASSWORD` əlavə edin. İstəyə görə `ADMIN_NAME` də təyin edə bilərsiniz. Sonra repo kökündə işlədin:
 
 ```sh
 npm run admin:create -w backend
 ```
 
-Skript hesabı `ADMIN` rolu ilə yaradır. Eyni email artıq istifadə olunursa, xəta qaytarır və mövcud hesabı dəyişdirmir. Hesab yaradıldıqdan sonra lokal `.env` faylından `ADMIN_PASSWORD` dəyərini çıxarın. Admin tokenini `POST /api/auth/login` ilə əldə edin.
+Admin həmin email və şifrə ilə `/login` səhifəsindən daxil olub `/admin` panelinə keçə bilər. Hesab yaradıldıqdan sonra `ADMIN_PASSWORD` dəyərini lokal `.env` faylından silin. Eyni email ilə ikinci hesab yaradılmır.
 
-## Sifariş API-si
+## Əsas funksiyalar və API
 
-`POST /api/orders` üçün `Authorization: Bearer <token>` və `Content-Type: application/json` başlıqlarını göndərin. `items` boş olmamalıdır. Hər məhsul ID-si bir dəfə göndərilir və `quantity` müsbət tam ədəd olmalıdır. Telefon nömrəsi 7–15 rəqəm daşımalıdır. Nömrədə `+`, boşluq, mötərizə və defis işlətmək olar.
+- Kataloqda ada görə gecikdirilmiş axtarış, kateqoriya filtri, qiymətə görə sıralama və səhifələmə var. Məhsul detalında stok həddinə uyğun miqdar seçilir.
+- Səbət istifadəçi üzrə brauzerdə saxlanır. Sifariş yaradılarkən stok yoxlanır, qiymət serverdə hesablanır və stok azaldılır.
+- İstifadəçi öz sifarişlərini görür. Admin məhsul əlavə edir, redaktə edir, silir və sifarişləri statusa görə süzüb statuslarını dəyişir. Ləğv edilən sifarişin mövcud məhsulları stoka qaytarılır.
+- Giriş tələb edən və admin səhifələri marşrut səviyyəsində qorunur. Mövcud olmayan səhifə üçün 404 görünüşü var.
 
-```json
-{
-  "name": "Nümunə Alıcı",
-  "phone": "+994 50 123 45 67",
-  "address": "Bakı, Nümunə küçəsi 10",
-  "items": [
-    { "productId": "714dbbaa-458b-464a-9e6e-cf44a1ab8625", "quantity": 2 }
-  ]
-}
-```
+| Sahə       | Endpointlər                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Giriş      | `POST /api/auth/register`, `POST /api/auth/login`                                                                              |
+| Məhsullar  | `GET /api/products`, `GET /api/products/:id`; admin: `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` |
+| Sifarişlər | `POST /api/orders`, `GET /api/orders/my`; admin: `GET /api/orders`, `PATCH /api/orders/:id/status`                             |
 
-Uğurlu cavab `201` və `{ order }` obyektidir. `order` daxilində `id`, `userId`, `name`, `phone`, `address`, `totalPrice`, `status`, `createdAt` və `items` sahələri olur. Yeni sifarişin statusu `pending`-dir. Hər məhsul sətrində `id`, `productId`, `productName`, `quantity` və `unitPrice` olur. Server istifadəçini sessiyadan, məhsul adını və qiymətini bazadan götürür. Yuxarıdakı nümunədə `unitPrice` `"49.90"`, `totalPrice` isə `"99.80"` kimi qaytarılır.
+Admin endpointləri `ADMIN` rolu və `Authorization: Bearer <token>` tələb edir. Adi istifadəçiyə `403` qaytarılır. Məhsul siyahısı `q`, `category`, `page`, `pageSize`, `sortBy` (`name`, `price`, `stock`, `category`, `createdAt`) və `sortOrder` parametrlərini qəbul edir. Admin sifariş siyahısında `status`, `page`, `pageSize`, `sortBy` (`createdAt`, `totalPrice`, `status`) və `sortOrder` istifadə olunur. Məbləğlər API cavablarında iki onluq rəqəmli string kimi verilir.
 
-Yanlış sorğu `400`, etibarsız və ya göndərilməmiş token `401`, mövcud olmayan məhsul `404`, çatışmayan stok isə `409` qaytarır. Məhsul xətaları cavabda `productId` sahəsini də ehtiva edir.
+## Yerinə yetirilməyən hissələr və səbəbi
 
-`GET /api/orders/my` üçün `Authorization: Bearer <token>` başlığını göndərin. Endpoint daxil olmuş istifadəçinin sifarişlərini `200` və `{ "orders": [...] }` formatında qaytarır. Sifarişlər `createdAt` üzrə yenidən köhnəyə, tarix eyni olduqda isə `id` üzrə azalan sırada verilir.
+PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq göstərilən avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, Swagger/OpenAPI, qiymət aralığı filtri, şəkil faylı yükləmə, canlı deploy, dark mode və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
 
-Hər sifarişdə `id`, `createdAt`, `status`, `totalPrice` və `items` sahələri var. Məhsul sətri `id`, `productId`, `productName`, `imageUrl`, `quantity` və `unitPrice` sahələrini qaytarır. Məhsul adı, şəkil ünvanı və vahid qiyməti sifariş anında saxlanılır. Köhnə sifarişlər üçün migrasiya kataloqda qalan məhsulların şəkil ünvanlarını əlavə edir. Şəkil ünvanı tapılmayanda `imageUrl` dəyəri `null` olur. Məbləğlər `"49.90"` kimi iki onluq rəqəmli string-dir. Sifariş olmadıqda `{ "orders": [] }`, token olmadıqda və ya etibarsız olduqda `401` qaytarılır.
+## İşə sərf olunan təxmini vaxt
 
-### Admin sifariş API-si
-
-`GET /api/orders` və `PATCH /api/orders/:id/status` üçün `Authorization: Bearer <token>` və `ADMIN` rolu tələb olunur. Etibarsız və ya göndərilməmiş token `401`, adi istifadəçi `403` alır.
-
-| GET parametri | Qəbul edilən dəyər                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------------- |
-| `status`      | `pending`, `confirmed`, `delivered` və ya `cancelled`. Göndərilmədikdə bütün statuslar göstərilir. |
-| `page`        | Müsbət tam ədəd. Standart `1`-dir.                                                                 |
-| `pageSize`    | `1`–`100` aralığında tam ədəd. Standart `12`-dir.                                                  |
-| `sortBy`      | `createdAt`, `totalPrice` və ya `status`. Standart `createdAt`-dır.                                |
-| `sortOrder`   | `asc` və ya `desc`. Standart `desc`-dir.                                                           |
-
-GET sorğusu `200` və `{ orders, total, page, pageSize }` qaytarır. `total` filtrə uyğun sifarişlərin sayıdır. Status üzrə artan sıra `pending`, `confirmed`, `delivered`, `cancelled` ardıcıllığındadır. Eyni sıralama dəyərində ID üzrə azalan sıra tətbiq olunur. Hər sətirdə `id`, alıcının `name` sahəsi, `createdAt`, `status` və `totalPrice` olur. Məbləğ `"49.90"` kimi string-dir. Filtrə uyğun sifariş olmadıqda `orders` boş siyahıdır.
-
-PATCH sorğusu UUID və `{"status":"confirmed"}` kimi JSON gövdəsi qəbul edir. Cavab `200` və eyni sahələrlə `{ order }` obyektidir. `cancelled` statusuna keçəndə mövcud məhsulların sayı stoka qaytarılır. Sifariş yenidən aktivləşdiriləndə həmin say stokdan çıxılır. Eyni status təkrar göndərildikdə stok dəyişmir. Yanlış parametrlər, ID və ya status `400`, tapılmayan sifariş `404` qaytarır. Stok dəyişikliyi mümkün olmadıqda `409` qaytarılır və sifarişin statusu ilə stok əvvəlki vəziyyətdə qalır. `20261126000000_restore_cancelled_order_stock` migrasiyası əvvəl ləğv olunmuş sifarişlərin məhsullarını stoka qaytarır.
+Git tarixçəsində iş **25–29 noyabr 2026** tarixlərini əhatə edir: təxminən **5 təqvim günü**. Aktiv iş saatları ayrıca qeydə alınmayıb; bu rəqəm saat hesabı deyil.
 
 ## Kod yoxlamaları
 
-| Komanda                     | Təyinatı                                             |
-| --------------------------- | ---------------------------------------------------- |
-| `npm run lint`              | ESLint ilə hər iki workspace-i yoxlayır.             |
-| `npm run lint:fix`          | ESLint-in avtomatik düzəlişlərini tətbiq edir.       |
-| `npm run format`            | Prettier ilə faylları formatlayır.                   |
-| `npm run format:check`      | Faylların Prettier formatına uyğunluğunu yoxlayır.   |
-| `npm run typecheck`         | Hər iki workspace-də `tsc --noEmit` işlədir.         |
-| `npm run build -w frontend` | Frontend build-ini `frontend/dist/` qovluğuna yazır. |
+Repo kökündə aşağıdakı komandalar işləyir:
 
-Asılılıqlar quraşdırılanda Husky Git hook-larını aktivləşdirir. `pre-commit` stage edilmiş uyğun fayllara ESLint və Prettier tətbiq edir. `commit-msg` Conventional Commits formatını yoxlayır. `pre-push` TypeScript yoxlamasını və mövcud `test` skriptlərini işlədir.
+```sh
+npm run lint
+npm run format:check
+npm run typecheck
+npm run build -w frontend
+```
 
-# mini_online_shop
+Əlavə olaraq `npm run lint:fix` və `npm run format` düzəliş tətbiq edir. Husky `pre-commit` zamanı lint-staged, `commit-msg` zamanı commitlint, `pre-push` zamanı typecheck və mövcud test skriptlərini işlədir.
