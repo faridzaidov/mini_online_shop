@@ -9,12 +9,12 @@ export const focusClass =
   'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus';
 export const headerLinkClass =
   'text-store-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-store-focus';
-export const textLinkClass = `${focusClass} text-store-accent underline underline-offset-4`;
+export const textLinkClass = `${focusClass} text-store-link underline underline-offset-4`;
 export const buttonClass = `${focusClass} min-h-11 cursor-pointer rounded-lg border border-transparent bg-store-accent px-3.5 py-2 text-sm leading-5 font-semibold text-white enabled:hover:bg-store-deep disabled:cursor-default disabled:border-store-disabled-border disabled:bg-store-disabled disabled:text-store-disabled-ink`;
 export const statusClass =
-  'mt-5 grid min-h-40 content-center justify-items-center gap-3 rounded-xl border border-store-line bg-white p-6 text-center text-store-muted';
+  'mt-5 grid min-h-40 content-center justify-items-center gap-3 rounded-xl border border-store-line bg-store-surface p-6 text-center text-store-muted';
 export const priceClass = 'font-bold text-store-ink tabular-nums';
 export const surfaceClass =
-  'rounded-xl border border-store-line bg-white shadow-sm';
+  'rounded-xl border border-store-line bg-store-surface shadow-sm';
 export const badgeClass =
   'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold';

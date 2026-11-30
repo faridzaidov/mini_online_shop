@@ -36,7 +36,7 @@ export function AdminOrdersPage() {
         </Select>
       </label>
       {error && (
-        <p className="mb-4 text-sm text-red-800" role="alert">
+        <p className="mb-4 text-sm text-store-error" role="alert">
           {error}
         </p>
       )}

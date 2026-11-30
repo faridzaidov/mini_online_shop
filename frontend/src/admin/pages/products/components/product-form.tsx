@@ -92,7 +92,7 @@ export function ProductForm({
               {isPending ? 'Saxlanılır…' : 'Saxla'}
             </Button>
             <Button
-              className="!bg-white !text-store-accent ring-1 ring-inset ring-store-line hover:!bg-store-filters"
+              className="!bg-store-surface !text-store-link ring-1 ring-inset ring-store-line hover:!bg-store-filters"
               onClick={onDismiss}
             >
               Ləğv et
@@ -101,7 +101,7 @@ export function ProductForm({
         </fieldset>
       </form>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-800">
+        <p role="alert" className="mt-3 text-sm text-store-error">
           {error}
         </p>
       )}

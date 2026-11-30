@@ -8,7 +8,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { id, imageUrl, name, price, stock, category } = product;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg bg-white transition-shadow hover:shadow-md motion-reduce:transition-none">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg bg-store-surface transition-shadow hover:shadow-md motion-reduce:transition-none">
       <ProductImage
         imageUrl={imageUrl}
         name={name}

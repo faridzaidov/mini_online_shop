@@ -49,7 +49,7 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className={`${focusClass} grid size-10 place-items-center rounded-lg border border-store-line bg-white text-store-ink hover:bg-store-filters`}
+        className={`${focusClass} grid size-10 place-items-center rounded-lg border border-store-line bg-store-surface text-store-ink hover:bg-store-filters`}
       >
         <svg
           aria-hidden="true"
@@ -66,7 +66,7 @@ export function AccountMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 grid w-72 max-w-[calc(100vw-2.5rem)] gap-3 rounded-xl border border-store-line bg-white p-4 shadow-lg sm:w-80"
+          className="absolute right-0 z-50 mt-2 grid w-72 max-w-[calc(100vw-2.5rem)] gap-3 rounded-xl border border-store-line bg-store-surface p-4 shadow-lg sm:w-80"
         >
           <p className="break-all text-sm text-store-muted">
             {session.user.email}
@@ -94,7 +94,7 @@ export function AccountMenu() {
         onClick={(event) => {
           if (event.target === dialogRef.current) setConfirmOpen(false);
         }}
-        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-store-line bg-white p-5 shadow-xl backdrop:bg-black/40"
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-store-line bg-store-surface p-5 shadow-xl backdrop:bg-black/40"
       >
         <h2 id="signout-title" className="text-lg font-semibold">
           Hesabınızdan çıxmaq istəyirsiniz?

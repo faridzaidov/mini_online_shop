@@ -72,7 +72,7 @@ export function ProductDetailsPage({ productId }: { productId: string }) {
         <ProductImage
           imageUrl={product.imageUrl}
           name={product.name}
-          className="overflow-hidden rounded-xl border border-store-line bg-white max-sm:h-64"
+          className="overflow-hidden rounded-xl border border-store-line bg-store-surface max-sm:h-64"
         />
         <div className="wrap-anywhere">
           <h1 className={`${titleClass} mb-3 text-3xl lg:text-[44px]`}>

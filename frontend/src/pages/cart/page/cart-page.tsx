@@ -56,7 +56,7 @@ export function CartPage() {
             ))}
           </ul>
           <section
-            className="rounded-xl border border-store-line bg-white p-5 shadow-sm"
+            className="rounded-xl border border-store-line bg-store-surface p-5 shadow-sm"
             aria-labelledby="cart-total"
           >
             <h2 id="cart-total" className="text-lg font-semibold">

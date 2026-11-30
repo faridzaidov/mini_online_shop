@@ -17,7 +17,7 @@ export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
 
   return (
     <section
-      className="rounded-xl border border-store-line bg-white p-5 shadow-sm sm:p-6 lg:col-span-2 lg:col-start-1 lg:row-start-1"
+      className="rounded-xl border border-store-line bg-store-surface p-5 shadow-sm sm:p-6 lg:col-span-2 lg:col-start-1 lg:row-start-1"
       aria-labelledby="checkout-form"
     >
       <h2 id="checkout-form" className="mb-4 text-lg font-semibold">
@@ -89,7 +89,7 @@ export function CheckoutForm({ userId, onCreated }: CheckoutFormProps) {
 
       {error && (
         <div className="mt-4 grid gap-2 text-sm" role="alert">
-          <p className="text-red-800">
+          <p className="text-store-error">
             {apiError?.message ?? 'Serverlə əlaqə yaratmaq mümkün olmadı.'}
           </p>
           {apiError?.status === 409 && (

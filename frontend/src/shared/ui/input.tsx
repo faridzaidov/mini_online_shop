@@ -27,7 +27,7 @@ export function Input({ label, error, type, ...props }: InputProps) {
           type={inputType}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${focusClass} ${horizontalPadding} min-h-11 w-full rounded-lg border border-store-field bg-white py-2 text-base text-store-ink placeholder:text-store-muted aria-invalid:border-red-800`}
+          className={`${focusClass} ${horizontalPadding} min-h-11 w-full rounded-lg border border-store-field bg-store-surface py-2 text-base text-store-ink placeholder:text-store-muted aria-invalid:border-red-800`}
         />
         {isPassword && (
           <button
@@ -53,7 +53,7 @@ export function Input({ label, error, type, ...props }: InputProps) {
         )}
       </div>
       {error && (
-        <p id={errorId} className="text-sm text-red-800">
+        <p id={errorId} className="text-sm text-store-error">
           {error}
         </p>
       )}

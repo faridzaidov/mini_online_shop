@@ -36,7 +36,7 @@ export function Pagination({
         <button
           type="button"
           aria-label="Əvvəlki səhifə"
-          className={`${controlClass} bg-white`}
+          className={`${controlClass} bg-store-surface`}
           disabled={disabled || page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
@@ -48,7 +48,7 @@ export function Pagination({
             type="button"
             aria-label={`Səhifə ${number}`}
             aria-current={number === page ? 'page' : undefined}
-            className={`${controlClass} ${number === page ? 'border-store-accent bg-store-accent text-white' : 'bg-white'}`}
+            className={`${controlClass} ${number === page ? 'border-store-accent bg-store-accent text-white' : 'bg-store-surface'}`}
             disabled={disabled}
             onClick={() => onPageChange(number)}
           >
@@ -58,7 +58,7 @@ export function Pagination({
         <button
           type="button"
           aria-label="Növbəti səhifə"
-          className={`${controlClass} bg-white`}
+          className={`${controlClass} bg-store-surface`}
           disabled={disabled || page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >

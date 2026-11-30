@@ -33,7 +33,7 @@ export function AuthForm({
 }: AuthFormProps) {
   return (
     <main className={pageClass}>
-      <div className="mx-auto max-w-md rounded-xl border border-store-line bg-white p-5 sm:p-8">
+      <div className="mx-auto max-w-md rounded-xl border border-store-line bg-store-surface p-5 sm:p-8">
         <h1 className={`${titleClass} text-2xl`}>{title}</h1>
         <p className="mt-3 mb-8 text-sm text-store-muted">{subtitle}</p>
         <form
@@ -50,7 +50,7 @@ export function AuthForm({
           </Button>
         </form>
         {error && (
-          <p role="alert" className="mt-4 text-sm text-red-800">
+          <p role="alert" className="mt-4 text-sm text-store-error">
             {error instanceof ApiError
               ? error.message
               : 'Serverlə əlaqə yaratmaq mümkün olmadı.'}

@@ -23,7 +23,7 @@ export function CartLine({
   onRemove,
 }: CartLineProps) {
   return (
-    <article className="flex items-start gap-4 rounded-xl border border-store-line bg-white p-4">
+    <article className="flex items-start gap-4 rounded-xl border border-store-line bg-store-surface p-4">
       <ProductImage
         imageUrl={item.imageUrl}
         name={item.name}
@@ -64,7 +64,7 @@ export function CartLine({
           <Button
             onClick={onRemove}
             aria-label={`${item.name} məhsulunu sil`}
-            className="ml-auto bg-white! text-store-accent! ring-1 ring-inset ring-store-line hover:bg-store-filters!"
+            className="ml-auto bg-store-surface! text-store-link! ring-1 ring-inset ring-store-line hover:bg-store-filters!"
           >
             Sil
           </Button>

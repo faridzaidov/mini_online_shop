@@ -80,6 +80,7 @@ Backend işə düşəndə Swagger UI lokalda `http://127.0.0.1:3000/api/docs`, d
 - Səbət istifadəçi üzrə brauzerdə saxlanır. Sifariş yaradılarkən stok yoxlanır, qiymət serverdə hesablanır və stok azaldılır.
 - İstifadəçi öz sifarişlərini görür. Admin məhsul əlavə edir, redaktə edir, silir və sifarişləri statusa görə süzüb statuslarını dəyişir. Ləğv edilən sifarişin mövcud məhsulları stoka qaytarılır.
 - Giriş tələb edən və admin səhifələri marşrut səviyyəsində qorunur. Mövcud olmayan səhifə üçün 404 görünüşü var.
+- Mağaza və admin panelində açıq/qaranlıq rejim dəyişdirilir; seçim brauzerdə yadda saxlanır.
 
 | Sahə       | Endpointlər                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -91,7 +92,7 @@ Admin endpointləri `ADMIN` rolu və `Authorization: Bearer <token>` tələb edi
 
 ## Yerinə yetirilməyən hissələr və səbəbi
 
-PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq qiymət aralığı filtri hazırlanıb. Avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, şəkil faylı yükləmə, dark mode və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
+PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq qiymət aralığı filtri və yadda saxlanan dark mode hazırlanıb. Avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, şəkil faylı yükləmə və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
 
 ## İşə sərf olunan təxmini vaxt
 

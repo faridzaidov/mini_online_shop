@@ -61,9 +61,12 @@
     'Segoe UI', sans-serif;
 
   --color-store-canvas: #f7f8f6;
+  --color-store-surface: #ffffff;
   --color-store-ink: #1c2522;
   --color-store-deep: #193e32;
   --color-store-accent: #245a47;
+  --color-store-link: #245a47;
+  --color-store-error: #991b1b;
   --color-store-muted: #53615b;
   --color-store-wordmark: #ffffff;
   --color-store-line: #dce3de;
@@ -79,6 +82,26 @@
 }
 
 @layer base {
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --color-store-canvas: #111a15;
+    --color-store-surface: #1c2a21;
+    --color-store-ink: #ecf2ec;
+    --color-store-muted: #b7c8bb;
+    --color-store-link: #a4dfb7;
+    --color-store-error: #ffb4a9;
+    --color-store-line: #3c5242;
+    --color-store-filters: #24382b;
+    --color-store-field: #77917b;
+    --color-store-image: #2a3b2e;
+    --color-store-stock: #304f3b;
+    --color-store-focus: #b0e8c0;
+    --color-store-focus-light: #23432e;
+    --color-store-disabled: #2d3c31;
+    --color-store-disabled-ink: #acbbaf;
+    --color-store-disabled-border: #536956;
+  }
+
   body {
     @apply bg-store-canvas font-sans text-store-ink antialiased;
   }
@@ -91,5 +114,9 @@
     background-position: right 16px center;
     background-repeat: no-repeat;
     background-size: 16px 16px;
+  }
+
+  html[data-theme='dark'] .select-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%23b7c8bb' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }

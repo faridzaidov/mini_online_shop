@@ -29,7 +29,7 @@ export function OrderCard({ order }: { order: MyOrder }) {
   const badge = badges[order.status];
 
   return (
-    <details className="group rounded-xl border border-store-line bg-white shadow-sm">
+    <details className="group rounded-xl border border-store-line bg-store-surface shadow-sm">
       <summary
         className={`${focusClass} flex cursor-pointer items-start justify-between gap-3 rounded-xl p-4 outline-offset-2 sm:p-5 [&::-webkit-details-marker]:hidden`}
       >
@@ -52,7 +52,7 @@ export function OrderCard({ order }: { order: MyOrder }) {
           <span className={`${priceClass} text-sm`}>
             {formatPriceInCents(productPriceToCents(order.totalPrice))}
           </span>
-          <span className="text-xs font-semibold text-store-accent">
+          <span className="text-xs font-semibold text-store-link">
             Detallar{' '}
             <span
               aria-hidden="true"

@@ -108,7 +108,7 @@ export function ProductsTable({
         {data.items.map((product) => (
           <li
             key={product.id}
-            className="rounded-xl border border-store-line bg-white p-4"
+            className="rounded-xl border border-store-line bg-store-surface p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -144,7 +144,7 @@ export function ProductsTable({
         role="region"
         aria-label="Məhsul cədvəli"
         tabIndex={0}
-        className={`${focusClass} hidden overflow-x-auto rounded-xl border border-store-line bg-white md:block`}
+        className={`${focusClass} hidden overflow-x-auto rounded-xl border border-store-line bg-store-surface md:block`}
       >
         <table className="w-full table-fixed text-left text-sm">
           <thead className="bg-store-filters">

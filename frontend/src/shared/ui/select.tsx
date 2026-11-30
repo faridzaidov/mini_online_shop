@@ -14,7 +14,7 @@ export function Select({ variant, className = '', ...props }: SelectProps) {
   return (
     <select
       {...props}
-      className={`${focusClass} select-control rounded-lg border bg-white pr-11 pl-3 ${variantClass} ${className}`}
+      className={`${focusClass} select-control rounded-lg border bg-store-surface pr-11 pl-3 ${variantClass} ${className}`}
     />
   );
 }

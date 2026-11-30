@@ -36,7 +36,7 @@ export function ProductDelete({
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button
-          className="!bg-white !text-store-accent ring-1 ring-inset ring-store-line hover:!bg-store-filters"
+          className="!bg-store-surface !text-store-link ring-1 ring-inset ring-store-line hover:!bg-store-filters"
           disabled={isPending}
           onClick={onDismiss}
         >
@@ -47,7 +47,7 @@ export function ProductDelete({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-800">
+        <p role="alert" className="mt-3 text-sm text-store-error">
           {error}
         </p>
       )}

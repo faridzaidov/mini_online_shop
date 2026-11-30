@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { AccountMenu } from './account-menu';
 import { useAuthStore } from '../shared/auth/auth-store';
 import { useCartItems } from '../shared/cart/cart-store';
+import { ThemeToggle } from '../shared/theme/theme-toggle';
 import { focusClass, storeContainerClass } from '../shared/ui/ui-classes';
 
-const desktopLinkClass = `${focusClass} rounded-md px-2 py-2 text-sm hover:text-store-accent`;
+const desktopLinkClass = `${focusClass} rounded-md px-2 py-2 text-sm hover:text-store-link`;
 const mobileLinkClass = `${focusClass} flex min-h-10 items-center justify-center rounded-md border border-store-line text-sm`;
 
 export function SiteHeader() {
@@ -56,7 +57,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="relative z-50 border-b border-store-line bg-white">
+      <header className="relative z-50 border-b border-store-line bg-store-surface">
         <div
           className={`${storeContainerClass} flex min-h-18 items-center gap-4 md:min-h-20 justify-between`}
         >
@@ -94,10 +95,13 @@ export function SiteHeader() {
           </nav>
 
           <div className=" flex items-center gap-2">
+            <div className="hidden md:block">
+              <ThemeToggle />
+            </div>
             <Link
               to="/cart"
               onClick={closeMenu}
-              className={`${focusClass} flex min-h-10 items-center gap-3 rounded-lg bg-store-filters px-3 text-sm hover:text-store-accent`}
+              className={`${focusClass} flex min-h-10 items-center gap-3 rounded-lg bg-store-filters px-3 text-sm hover:text-store-link`}
             >
               Səbət
               <span className="min-w-4 text-center font-semibold tabular-nums">
@@ -128,9 +132,13 @@ export function SiteHeader() {
           <nav
             id="store-mobile-menu"
             aria-label="Mobil menyu"
-            className="absolute inset-x-0 top-full grid gap-2 border-b border-store-line bg-white px-5 py-4 shadow-lg md:hidden"
+            className="absolute inset-x-0 top-full grid gap-2 border-b border-store-line bg-store-surface px-5 py-4 shadow-lg md:hidden"
           >
             {mobileLinks()}
+            <div className="flex items-center justify-between rounded-md border border-store-line px-3 py-1 text-sm">
+              <span>Qaranlıq rejim</span>
+              <ThemeToggle />
+            </div>
             <button
               type="button"
               className={`${mobileLinkClass} cursor-pointer`}

@@ -1,10 +1,11 @@
 import { Link, Outlet } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useAuthStore } from '../../shared/auth/auth-store';
+import { ThemeToggle } from '../../shared/theme/theme-toggle';
 import { Button } from '../../shared/ui/button';
 import { containerClass, headerLinkClass } from '../../shared/ui/ui-classes';
 
-const navLinkClass = `${headerLinkClass} inline-flex min-h-11 items-center hover:text-store-accent`;
+const navLinkClass = `${headerLinkClass} inline-flex min-h-11 items-center hover:text-store-link`;
 
 export function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -17,7 +18,7 @@ export function AdminLayout() {
         onClick={closeMenu}
         className={navLinkClass}
         activeProps={{
-          className: 'font-bold text-store-accent underline underline-offset-4',
+          className: 'font-bold text-store-link underline underline-offset-4',
         }}
       >
         Məhsullar
@@ -27,7 +28,7 @@ export function AdminLayout() {
         onClick={closeMenu}
         className={navLinkClass}
         activeProps={{
-          className: 'font-bold text-store-accent underline underline-offset-4',
+          className: 'font-bold text-store-link underline underline-offset-4',
         }}
       >
         Sifarişlər
@@ -48,29 +49,32 @@ export function AdminLayout() {
 
   return (
     <>
-      <header className="border-b border-store-line bg-white">
+      <header className="border-b border-store-line bg-store-surface">
         <div
           className={`${containerClass} flex min-h-16 items-center justify-between gap-4`}
         >
           <span className="text-lg font-extrabold tracking-tight">
             Admin paneli
           </span>
-          <nav
-            aria-label="Admin paneli"
-            className="hidden items-center gap-6 text-sm font-semibold md:flex"
-          >
-            {links}
-          </nav>
-          <button
-            type="button"
-            aria-label={menuOpen ? 'Menyunu bağla' : 'Menyunu aç'}
-            aria-expanded={menuOpen}
-            aria-controls="admin-mobile-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-            className={`${headerLinkClass} inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-store-line text-xl md:hidden`}
-          >
-            <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <nav
+              aria-label="Admin paneli"
+              className="hidden items-center gap-6 text-sm font-semibold md:flex"
+            >
+              {links}
+            </nav>
+            <ThemeToggle />
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Menyunu bağla' : 'Menyunu aç'}
+              aria-expanded={menuOpen}
+              aria-controls="admin-mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+              className={`${headerLinkClass} inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-store-line text-xl md:hidden`}
+            >
+              <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+            </button>
+          </div>
         </div>
         {menuOpen && (
           <nav

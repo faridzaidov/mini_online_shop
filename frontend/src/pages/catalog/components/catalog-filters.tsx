@@ -62,7 +62,7 @@ export function CatalogFilters({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Məhsul axtar..."
-            className={`${focusClass} min-h-12 w-full rounded-lg border border-store-line bg-white pr-4 pl-12 text-sm placeholder:text-store-muted`}
+            className={`${focusClass} min-h-12 w-full rounded-lg border border-store-line bg-store-surface pr-4 pl-12 text-sm placeholder:text-store-muted`}
           />
         </label>
         <label className="ml-auto block w-full sm:w-auto">
@@ -117,7 +117,7 @@ export function CatalogFilters({
               onMinPriceChange(event.target.value);
             }}
             placeholder="0.00"
-            className={`${focusClass} min-h-11 w-full rounded-lg border border-store-line bg-white px-3 text-sm text-store-ink sm:w-36`}
+            className={`${focusClass} min-h-11 w-full rounded-lg border border-store-line bg-store-surface px-3 text-sm text-store-ink sm:w-36`}
           />
         </label>
         <label className="min-w-0 flex-1 text-sm text-store-muted sm:flex-none">
@@ -131,7 +131,7 @@ export function CatalogFilters({
               onMaxPriceChange(event.target.value);
             }}
             placeholder="9999.99"
-            className={`${focusClass} min-h-11 w-full rounded-lg border border-store-line bg-white px-3 text-sm text-store-ink sm:w-36`}
+            className={`${focusClass} min-h-11 w-full rounded-lg border border-store-line bg-store-surface px-3 text-sm text-store-ink sm:w-36`}
           />
         </label>
         <button
@@ -147,13 +147,13 @@ export function CatalogFilters({
               setPriceError('');
               onPriceSubmit();
             }}
-            className={`${focusClass} min-h-11 rounded-lg border border-store-line bg-white px-4 text-sm text-store-muted`}
+            className={`${focusClass} min-h-11 rounded-lg border border-store-line bg-store-surface px-4 text-sm text-store-muted`}
           >
             Təmizlə
           </button>
         )}
         {priceError && (
-          <p className="w-full text-sm text-red-700" role="alert">
+          <p className="w-full text-sm text-store-error" role="alert">
             {priceError}
           </p>
         )}
@@ -169,7 +169,7 @@ export function CatalogFilters({
             type="button"
             aria-pressed={category === value}
             onClick={() => onCategoryChange(value)}
-            className={`${focusClass} min-h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm whitespace-nowrap ${category === value ? 'border-store-accent bg-store-accent text-white' : 'border-store-line bg-white text-store-muted hover:border-store-accent hover:text-store-accent'}`}
+            className={`${focusClass} min-h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm whitespace-nowrap ${category === value ? 'border-store-accent bg-store-accent text-white' : 'border-store-line bg-store-surface text-store-muted hover:border-store-accent hover:text-store-link'}`}
           >
             {label}
           </button>
