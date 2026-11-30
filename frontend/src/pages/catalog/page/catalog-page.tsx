@@ -20,15 +20,29 @@ interface CatalogPageProps {
 const searchDebounceMs = 700;
 
 export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
-  const { q, category, page = 1, sort } = search;
-  const [draft, setDraft] = useState({ search, category, value: q ?? '' });
+  const { q, category, minPrice, maxPrice, page = 1, sort } = search;
+  const [draft, setDraft] = useState({
+    search,
+    category,
+    value: q ?? '',
+    minPrice: minPrice ?? '',
+    maxPrice: maxPrice ?? '',
+  });
 
   if (
     draft.search.q !== q ||
     draft.search.category !== category ||
-    draft.search.page !== search.page
+    draft.search.page !== search.page ||
+    draft.search.minPrice !== minPrice ||
+    draft.search.maxPrice !== maxPrice
   ) {
-    setDraft({ search, category, value: q ?? '' });
+    setDraft({
+      search,
+      category,
+      value: q ?? '',
+      minPrice: minPrice ?? '',
+      maxPrice: maxPrice ?? '',
+    });
   }
 
   const { value, category: draftCategory } = draft;
@@ -40,15 +54,26 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
       onSearchChange({
         q: value.trim() || undefined,
         category: draftCategory,
+        minPrice,
+        maxPrice,
         sort,
       });
     }, searchDebounceMs);
     return () => window.clearTimeout(timeout);
-  }, [filtersPending, value, draftCategory, sort, onSearchChange]);
+  }, [
+    filtersPending,
+    value,
+    draftCategory,
+    minPrice,
+    maxPrice,
+    sort,
+    onSearchChange,
+  ]);
 
   const products = useQuery({
-    queryKey: ['products', { q, category, page, sort }],
-    queryFn: ({ signal }) => fetchProducts({ q, category, page, sort }, signal),
+    queryKey: ['products', { q, category, minPrice, maxPrice, page, sort }],
+    queryFn: ({ signal }) =>
+      fetchProducts({ q, category, minPrice, maxPrice, page, sort }, signal),
     placeholderData: keepPreviousData,
     retry: false,
     staleTime: 15_000,
@@ -79,6 +104,8 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
       <CatalogFilters
         query={draft.value}
         category={draftCategory}
+        minPrice={draft.minPrice}
+        maxPrice={draft.maxPrice}
         sort={sort}
         categories={categories}
         onQueryChange={(value) =>
@@ -86,14 +113,40 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
         }
         onCategoryChange={(nextCategory) => {
           if (term === q) {
-            onSearchChange({ q, category: nextCategory, sort });
+            onSearchChange({
+              q,
+              category: nextCategory,
+              minPrice,
+              maxPrice,
+              sort,
+            });
           } else {
             setDraft((draft) => ({ ...draft, category: nextCategory }));
           }
         }}
         onSortChange={(nextSort) =>
-          onSearchChange({ q, category, sort: nextSort })
+          onSearchChange({ q, category, minPrice, maxPrice, sort: nextSort })
         }
+        onMinPriceChange={(next) =>
+          setDraft((draft) => ({ ...draft, minPrice: next }))
+        }
+        onMaxPriceChange={(next) =>
+          setDraft((draft) => ({ ...draft, maxPrice: next }))
+        }
+        onPriceSubmit={(nextMin, nextMax) => {
+          setDraft((draft) => ({
+            ...draft,
+            minPrice: nextMin ?? '',
+            maxPrice: nextMax ?? '',
+          }));
+          onSearchChange({
+            q: term,
+            category: draftCategory,
+            minPrice: nextMin,
+            maxPrice: nextMax,
+            sort,
+          });
+        }}
       />
 
       <section aria-label="Məhsullar">
@@ -119,6 +172,8 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
                 onSearchChange({
                   q,
                   category,
+                  minPrice,
+                  maxPrice,
                   sort,
                   page: next === 1 ? undefined : next,
                 })

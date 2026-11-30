@@ -91,6 +91,20 @@ paths:
           schema:
             type: string
             minLength: 1
+        - name: minPrice
+          in: query
+          description: Minimum qiymət (daxil edilir), AZN. Ən çox iki onluq rəqəm.
+          schema:
+            type: string
+            pattern: '^\d{1,10}(?:\.\d{1,2})?$'
+            example: '10.00'
+        - name: maxPrice
+          in: query
+          description: Maksimum qiymət (daxil edilir), AZN. minPrice-dan kiçik olmamalıdır.
+          schema:
+            type: string
+            pattern: '^\d{1,10}(?:\.\d{1,2})?$'
+            example: '50.00'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - name: sortBy

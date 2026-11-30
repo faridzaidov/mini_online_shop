@@ -12,6 +12,8 @@ function serializeProduct(product: Product) {
 export async function listProducts({
   q,
   category,
+  minPrice,
+  maxPrice,
   page,
   pageSize,
   sortBy,
@@ -19,6 +21,13 @@ export async function listProducts({
 }: ProductListOptions) {
   const prisma = getPrisma();
   const where: Prisma.ProductWhereInput = { category };
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    where.price = {
+      ...(minPrice !== undefined && { gte: minPrice }),
+      ...(maxPrice !== undefined && { lte: maxPrice }),
+    };
+  }
 
   if (q !== undefined) {
     where.name = {

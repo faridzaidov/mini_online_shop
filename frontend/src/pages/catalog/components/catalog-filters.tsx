@@ -1,25 +1,37 @@
+import { useState } from 'react';
 import { focusClass } from '../../../shared/ui/ui-classes';
 import { Select } from '../../../shared/ui/select';
 
 interface CatalogFiltersProps {
   query: string;
   category?: string;
+  minPrice: string;
+  maxPrice: string;
   sort?: 'priceAsc' | 'priceDesc';
   categories: string[];
   onQueryChange: (query: string) => void;
   onCategoryChange: (category: string | undefined) => void;
   onSortChange: (sort: 'priceAsc' | 'priceDesc' | undefined) => void;
+  onMinPriceChange: (value: string) => void;
+  onMaxPriceChange: (value: string) => void;
+  onPriceSubmit: (minPrice?: string, maxPrice?: string) => void;
 }
 
 export function CatalogFilters({
   query,
   category,
+  minPrice,
+  maxPrice,
   sort,
   categories,
   onQueryChange,
   onCategoryChange,
   onSortChange,
+  onMinPriceChange,
+  onMaxPriceChange,
+  onPriceSubmit,
 }: CatalogFiltersProps) {
+  const [priceError, setPriceError] = useState('');
   const values = [...new Set([...categories, ...(category ? [category] : [])])];
   values.sort((a, b) =>
     a === 'Ev və mətbəx' ? -1 : b === 'Ev və mətbəx' ? 1 : 0,
@@ -31,7 +43,7 @@ export function CatalogFilters({
 
   return (
     <div role="search" aria-label="Məhsul filtrləri" className="mb-5 sm:mb-3">
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-4">
         <label className="relative block w-full lg:max-w-120">
           <span className="sr-only">Məhsul axtarışı</span>
           <svg
@@ -53,11 +65,11 @@ export function CatalogFilters({
             className={`${focusClass} min-h-12 w-full rounded-lg border border-store-line bg-white pr-4 pl-12 text-sm placeholder:text-store-muted`}
           />
         </label>
-        <label className="ml-auto hidden lg:block">
+        <label className="ml-auto block w-full sm:w-auto">
           <span className="sr-only">Məhsulları sırala</span>
           <Select
             variant="catalog"
-            className="w-58"
+            className="w-full sm:w-58"
             value={sort ?? ''}
             onChange={(event) =>
               onSortChange(
@@ -72,6 +84,80 @@ export function CatalogFilters({
           </Select>
         </label>
       </div>
+      <form
+        className="mt-4 flex flex-wrap items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const minimum = minPrice.trim();
+          const maximum = maxPrice.trim();
+          const validPrice = /^\d{1,10}(?:\.\d{1,2})?$/;
+          if (
+            (minimum && !validPrice.test(minimum)) ||
+            (maximum && !validPrice.test(maximum))
+          ) {
+            setPriceError('Qiyməti ən çox iki onluq rəqəmlə yazın.');
+            return;
+          }
+          if (minimum && maximum && Number(minimum) > Number(maximum)) {
+            setPriceError('Minimum qiymət maksimumdan böyük ola bilməz.');
+            return;
+          }
+          setPriceError('');
+          onPriceSubmit(minimum || undefined, maximum || undefined);
+        }}
+      >
+        <label className="min-w-0 flex-1 text-sm text-store-muted sm:flex-none">
+          <span className="mb-1 block">Minimum qiymət (AZN)</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={minPrice}
+            onChange={(event) => {
+              setPriceError('');
+              onMinPriceChange(event.target.value);
+            }}
+            placeholder="0.00"
+            className={`${focusClass} min-h-11 w-full rounded-lg border border-store-line bg-white px-3 text-sm text-store-ink sm:w-36`}
+          />
+        </label>
+        <label className="min-w-0 flex-1 text-sm text-store-muted sm:flex-none">
+          <span className="mb-1 block">Maksimum qiymət (AZN)</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={maxPrice}
+            onChange={(event) => {
+              setPriceError('');
+              onMaxPriceChange(event.target.value);
+            }}
+            placeholder="9999.99"
+            className={`${focusClass} min-h-11 w-full rounded-lg border border-store-line bg-white px-3 text-sm text-store-ink sm:w-36`}
+          />
+        </label>
+        <button
+          type="submit"
+          className={`${focusClass} min-h-11 rounded-lg bg-store-accent px-4 text-sm font-medium text-white`}
+        >
+          Tətbiq et
+        </button>
+        {(minPrice || maxPrice) && (
+          <button
+            type="button"
+            onClick={() => {
+              setPriceError('');
+              onPriceSubmit();
+            }}
+            className={`${focusClass} min-h-11 rounded-lg border border-store-line bg-white px-4 text-sm text-store-muted`}
+          >
+            Təmizlə
+          </button>
+        )}
+        {priceError && (
+          <p className="w-full text-sm text-red-700" role="alert">
+            {priceError}
+          </p>
+        )}
+      </form>
       <div
         role="group"
         aria-label="Kateqoriyalar"

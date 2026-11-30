@@ -2,6 +2,8 @@ const sortFields = ['name', 'price', 'stock', 'category', 'createdAt'] as const;
 const listParameters = new Set([
   'q',
   'category',
+  'minPrice',
+  'maxPrice',
   'page',
   'pageSize',
   'sortBy',
@@ -12,6 +14,8 @@ const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export interface ProductListOptions {
   q?: string;
   category?: string;
+  minPrice?: string;
+  maxPrice?: string;
   page: number;
   pageSize: number;
   sortBy: (typeof sortFields)[number];
@@ -48,6 +52,13 @@ function parsePositiveInteger(value: unknown, defaultValue: number) {
   return Number.isSafeInteger(number) && number > 0 ? number : null;
 }
 
+function parsePriceBound(value: unknown) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !/^\d{1,10}(?:\.\d{1,2})?$/.test(value))
+    return null;
+  return value;
+}
+
 export function validateProductList(
   query: Record<string, unknown>,
 ): Validation<ProductListOptions> {
@@ -56,12 +67,28 @@ export function validateProductList(
   if (Object.keys(query).some((key) => !listParameters.has(key))) {
     return {
       message:
-        'Yalnız q, category, page, pageSize, sortBy və sortOrder parametrləri dəstəklənir.',
+        'Yalnız q, category, minPrice, maxPrice, page, pageSize, sortBy və sortOrder parametrləri dəstəklənir.',
     };
   }
 
   if (!isQueryText(q) || !isQueryText(category)) {
     return { message: 'q və category boş olmayan tək mətn dəyəri olmalıdır.' };
+  }
+
+  const minPrice = parsePriceBound(query.minPrice);
+  const maxPrice = parsePriceBound(query.maxPrice);
+  if (minPrice === null || maxPrice === null) {
+    return {
+      message:
+        'Qiymət 0–9999999999.99 aralığında, ən çox iki onluq rəqəmlə yazılmalıdır.',
+    };
+  }
+  if (
+    minPrice !== undefined &&
+    maxPrice !== undefined &&
+    Number(minPrice) > Number(maxPrice)
+  ) {
+    return { message: 'Minimum qiymət maksimum qiymətdən böyük ola bilməz.' };
   }
 
   const sortField = sortFields.find((field) => field === sortBy);
@@ -89,6 +116,8 @@ export function validateProductList(
     data: {
       q: q?.trim(),
       category,
+      minPrice,
+      maxPrice,
       page,
       pageSize,
       sortBy: sortField,
