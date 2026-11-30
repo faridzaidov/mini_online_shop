@@ -61,6 +61,14 @@ npm run admin:create -w backend
 
 Admin həmin email və şifrə ilə `/login` səhifəsindən daxil olub `/admin` panelinə keçə bilər. Hesab yaradıldıqdan sonra `ADMIN_PASSWORD` dəyərini lokal `.env` faylından silin. Eyni email ilə ikinci hesab yaradılmır.
 
+## Canlı yerləşdirmə
+
+- Frontend: [mini-online-market.netlify.app](https://mini-online-market.netlify.app) — Netlify, `netlify.toml` üzrə `npm run build -w frontend` ilə yığılır.
+- Backend: [mini-online-shop.onrender.com](https://mini-online-shop.onrender.com) — Render Web Service. Build komandası `npm ci --include=dev && npm run db:migrate -w backend`, start komandası `npm run start -w backend`-dir. [Health endpointi](https://mini-online-shop.onrender.com/api/health) `{"status":"ok"}` qaytarır.
+- Verilənlər bazası: Neon PostgreSQL. Render-də `DATABASE_URL`, `JWT_SECRET` və `FRONTEND_ORIGIN`; Netlify-də `VITE_API_BASE_URL` mühit dəyişənləri təyin olunur. Məxfi dəyərlər repoda saxlanmır.
+
+Frontend API sorğularını Render-ə göndərir, backend isə Neon bazası ilə işləyir. Deploy zamanı migrasiyalar tətbiq olunur; `db:seed` avtomatik işlədilmir və mövcud məhsullar yeni deploy zamanı yenidən yaradılmır.
+
 ## Əsas funksiyalar və API
 
 - Kataloqda ada görə gecikdirilmiş axtarış, kateqoriya filtri, qiymətə görə sıralama və səhifələmə var. Məhsul detalında stok həddinə uyğun miqdar seçilir.
@@ -78,11 +86,11 @@ Admin endpointləri `ADMIN` rolu və `Authorization: Bearer <token>` tələb edi
 
 ## Yerinə yetirilməyən hissələr və səbəbi
 
-PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq göstərilən avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, Swagger/OpenAPI, qiymət aralığı filtri, şəkil faylı yükləmə, canlı deploy, dark mode və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
+PDF-dəki əsas funksional tələblər üzrə kodda açıq qalan bənd müəyyən edilmədi. Bonus olaraq göstərilən avtomatlaşdırılmış backend və frontend testləri, Docker ilə işə salma, Swagger/OpenAPI, qiymət aralığı filtri, şəkil faylı yükləmə, dark mode və statistika səhifəsi hazırlanmayıb; ayrılmış vaxtda əsas istifadəçi və admin axınlarına üstünlük verilib. Repoda daimi E2E test dəsti yoxdur.
 
 ## İşə sərf olunan təxmini vaxt
 
-Git tarixçəsində iş **25–29 noyabr 2026** tarixlərini əhatə edir: təxminən **5 təqvim günü**. Aktiv iş saatları ayrıca qeydə alınmayıb; bu rəqəm saat hesabı deyil.
+Git tarixçəsində iş **25–30 noyabr 2026** tarixlərini əhatə edir: təxminən **6 təqvim günü**. Aktiv iş saatları ayrıca qeydə alınmayıb; bu rəqəm saat hesabı deyil.
 
 ## Kod yoxlamaları
 
