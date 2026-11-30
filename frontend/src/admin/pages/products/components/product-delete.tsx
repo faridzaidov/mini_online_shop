@@ -36,7 +36,7 @@ export function ProductDelete({
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Button
-          className="!bg-store-surface !text-store-link ring-1 ring-inset ring-store-line hover:!bg-store-filters"
+          className="bg-store-surface! text-store-link! ring-1 ring-inset ring-store-line hover:bg-store-filters!"
           disabled={isPending}
           onClick={onDismiss}
         >

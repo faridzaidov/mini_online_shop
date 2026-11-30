@@ -8,8 +8,9 @@ import {
   titleClass,
 } from '../../../shared/ui/ui-classes';
 import { fetchProducts } from '../api/catalog-api';
-import { CatalogFilters } from '../components/catalog-filters';
+import { CatalogFilters } from '../components/catalog-filter-controls';
 import { CatalogResults } from '../components/catalog-results';
+import { parsePriceFilter, priceRangeError } from '../model/catalog-price';
 import type { CatalogSearch } from '../model/catalog-search';
 
 interface CatalogPageProps {
@@ -47,15 +48,22 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
 
   const { value, category: draftCategory } = draft;
   const term = value.trim() || undefined;
-  const filtersPending = term !== q || draftCategory !== category;
+  const nextMinPrice = parsePriceFilter(draft.minPrice);
+  const nextMaxPrice = parsePriceFilter(draft.maxPrice);
+  const priceError = priceRangeError(draft.minPrice, draft.maxPrice);
+  const filtersPending =
+    term !== q ||
+    draftCategory !== category ||
+    nextMinPrice !== minPrice ||
+    nextMaxPrice !== maxPrice;
   useEffect(() => {
-    if (!filtersPending) return;
+    if (!filtersPending || priceError) return;
     const timeout = window.setTimeout(() => {
       onSearchChange({
         q: value.trim() || undefined,
         category: draftCategory,
-        minPrice,
-        maxPrice,
+        minPrice: nextMinPrice ?? undefined,
+        maxPrice: nextMaxPrice ?? undefined,
         sort,
       });
     }, searchDebounceMs);
@@ -64,8 +72,9 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
     filtersPending,
     value,
     draftCategory,
-    minPrice,
-    maxPrice,
+    nextMinPrice,
+    nextMaxPrice,
+    priceError,
     sort,
     onSearchChange,
   ]);
@@ -112,7 +121,7 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
           setDraft((draft) => ({ ...draft, value: value.replaceAll('\0', '') }))
         }
         onCategoryChange={(nextCategory) => {
-          if (term === q) {
+          if (term === q && !filtersPending) {
             onSearchChange({
               q,
               category: nextCategory,
@@ -125,7 +134,13 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
           }
         }}
         onSortChange={(nextSort) =>
-          onSearchChange({ q, category, minPrice, maxPrice, sort: nextSort })
+          onSearchChange({
+            q: term,
+            category: draftCategory,
+            minPrice: priceError ? minPrice : (nextMinPrice ?? undefined),
+            maxPrice: priceError ? maxPrice : (nextMaxPrice ?? undefined),
+            sort: nextSort,
+          })
         }
         onMinPriceChange={(next) =>
           setDraft((draft) => ({ ...draft, minPrice: next }))
@@ -133,20 +148,6 @@ export function CatalogPage({ search, onSearchChange }: CatalogPageProps) {
         onMaxPriceChange={(next) =>
           setDraft((draft) => ({ ...draft, maxPrice: next }))
         }
-        onPriceSubmit={(nextMin, nextMax) => {
-          setDraft((draft) => ({
-            ...draft,
-            minPrice: nextMin ?? '',
-            maxPrice: nextMax ?? '',
-          }));
-          onSearchChange({
-            q: term,
-            category: draftCategory,
-            minPrice: nextMin,
-            maxPrice: nextMax,
-            sort,
-          });
-        }}
       />
 
       <section aria-label="Məhsullar">

@@ -8,13 +8,13 @@ interface SelectProps extends ComponentProps<'select'> {
 export function Select({ variant, className = '', ...props }: SelectProps) {
   const variantClass =
     variant === 'catalog'
-      ? 'min-h-12 border-store-line text-sm'
-      : 'min-h-11 border-store-field';
+      ? 'min-h-[48px] border-store-line text-[14px]'
+      : 'min-h-[44px] border-store-field';
 
   return (
     <select
       {...props}
-      className={`${focusClass} select-control rounded-lg border bg-store-surface pr-11 pl-3 ${variantClass} ${className}`}
+      className={`${focusClass} select-control rounded-[8px] border bg-store-surface pr-[44px] pl-[12px] ${variantClass} ${className}`}
     />
   );
 }
