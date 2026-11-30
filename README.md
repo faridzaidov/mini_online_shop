@@ -32,12 +32,13 @@ Məhsul kataloqu, səbət və sifariş axını olan veb tətbiq. İstifadəçi m
 
    Çıxan dəyəri `backend/.env` faylında `JWT_SECRET` kimi yazın. `.env` faylını repoya əlavə etməyin.
 
-3. Migrasiyaları tətbiq edin və üç nümunə məhsulu əlavə edin:
+3. Migrasiyaları tətbiq edin:
 
    ```sh
    npm run db:migrate -w backend
-   npm run db:seed -w backend
    ```
+
+   Boş bazada kataloq boş olacaq. Admin hesabı yaratdıqdan sonra məhsulları admin panelindən əlavə edin.
 
 4. İki ayrı terminalda backend və frontend-i başladın:
 
@@ -67,7 +68,7 @@ Admin həmin email və şifrə ilə `/login` səhifəsindən daxil olub `/admin`
 - Backend: [mini-online-shop.onrender.com](https://mini-online-shop.onrender.com) — Render Web Service. Build komandası `npm ci --include=dev && npm run db:migrate -w backend`, start komandası `npm run start -w backend`-dir. [Health endpointi](https://mini-online-shop.onrender.com/api/health) `{"status":"ok"}` qaytarır.
 - Verilənlər bazası: Neon PostgreSQL. Render-də `DATABASE_URL`, `JWT_SECRET` və `FRONTEND_ORIGIN`; Netlify-də `VITE_API_BASE_URL` mühit dəyişənləri təyin olunur. Məxfi dəyərlər repoda saxlanmır.
 
-Frontend API sorğularını Render-ə göndərir, backend isə Neon bazası ilə işləyir. Deploy zamanı migrasiyalar tətbiq olunur; `db:seed` avtomatik işlədilmir və mövcud məhsullar yeni deploy zamanı yenidən yaradılmır.
+Frontend API sorğularını Render-ə göndərir, backend isə Neon bazası ilə işləyir. Deploy zamanı migrasiyalar tətbiq olunur; mövcud məhsullar yeni deploy zamanı yenidən yaradılmır.
 
 ## Əsas funksiyalar və API
 
