@@ -24,6 +24,7 @@ export function useProductMutation() {
       ? mutation.error.message
       : 'Əməliyyatı tamamlamaq mümkün olmadı.';
   return {
+    mutate: mutation.mutate,
     mutateAsync: mutation.mutateAsync,
     isPending: mutation.isPending,
     error: mutation.isError ? errorMessage : null,

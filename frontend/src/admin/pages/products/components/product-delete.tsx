@@ -13,15 +13,13 @@ export function ProductDelete({
   onDismiss,
   onSuccess,
 }: ProductDeleteProps) {
-  const { mutateAsync, isPending, error } = useProductMutation();
+  const { mutate, isPending, error } = useProductMutation();
 
-  async function confirm() {
-    try {
-      await mutateAsync({ kind: 'delete', id: product.id });
-      onSuccess('Məhsul silindi');
-    } catch {
-      // The dialog stays open with the mutation error so the user can retry.
-    }
+  function confirm() {
+    mutate(
+      { kind: 'delete', id: product.id },
+      { onSuccess: () => onSuccess('Məhsul silindi') },
+    );
   }
 
   return (
@@ -34,7 +32,7 @@ export function ProductDelete({
       pending={isPending}
       error={error}
       onCancel={onDismiss}
-      onConfirm={() => void confirm()}
+      onConfirm={confirm}
     />
   );
 }

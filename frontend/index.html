@@ -11,7 +11,9 @@
         if (localStorage.getItem('mini-magaza-theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark';
         }
-      } catch {}
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
     </script>
     <title>Mini mağaza</title>
   </head>

@@ -57,6 +57,7 @@ npm run admin:create -w backend
 
 - Frontend: [mini-online-market.netlify.app](https://mini-online-market.netlify.app) — Netlify.
 - Backend: [mini-online-shop.onrender.com](https://mini-online-shop.onrender.com) — Render.
+- Swagger UI: [mini-online-shop.onrender.com/api/docs](https://mini-online-shop.onrender.com/api/docs) — API sənədləri.
 - Baza: Neon PostgreSQL.
 
 Render-də build komandası `npm ci --include=dev && npm run db:migrate -w backend`, start komandası `npm run start -w backend`-dir. Render mühitində `DATABASE_URL`, `JWT_SECRET` və `FRONTEND_ORIGIN` saxlayıram. Netlify-də `VITE_API_BASE_URL` backend ünvanını göstərir.
@@ -69,7 +70,7 @@ Render-də build komandası `npm ci --include=dev && npm run db:migrate -w backe
 - Statistika: admin üçün `GET /api/admin/statistics`
 - Backend yoxlaması: `GET /api/health`
 
-Admin API-ləri `ADMIN` rolu və `Authorization: Bearer <token>` istəyir. Kataloq API-sində `q`, `category`, `minPrice`, `maxPrice`, `page`, `pageSize`, `sortBy` və `sortOrder` parametrləri var. API-ni Swagger UI ilə `http://127.0.0.1:3000/api/docs` ünvanında yoxlaya bilirəm. OpenAPI faylı [backend/openapi.yaml](backend/openapi.yaml)-dır.
+Admin API-ləri `ADMIN` rolu və `Authorization: Bearer <token>` istəyir. Kataloq API-sində `q`, `category`, `minPrice`, `maxPrice`, `page`, `pageSize`, `sortBy` və `sortOrder` parametrləri var. API-ni yerli [Swagger UI](http://127.0.0.1:3000/api/docs) ilə yoxlaya bilirəm. OpenAPI faylı [backend/openapi.yaml](backend/openapi.yaml)-dır.
 
 ## Hələ əlavə etmədiklərim
 
