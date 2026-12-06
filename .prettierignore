@@ -4,4 +4,6 @@ coverage/
 .husky/_/
 package-lock.json
 /backend/generated/prisma/
+/backend-laravel/vendor/
+/backend-laravel/resources/
 .agents/skills/

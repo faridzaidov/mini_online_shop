@@ -12,6 +12,7 @@ export default defineConfig(
     '**/coverage/**',
     '.husky/_/**',
     'backend/generated/prisma/**',
+    'backend-laravel/vendor/**',
   ]),
   {
     extends: [js.configs.recommended],
@@ -39,6 +40,7 @@ export default defineConfig(
       '*.mjs',
       'frontend/vite.config.ts',
       'backend/**/*.{js,mjs,cjs,ts,mts,cts}',
+      'backend-laravel/tests/**/*.mjs',
     ],
     languageOptions: { globals: globals.node },
   },

@@ -84,6 +84,24 @@ TEST_DATABASE_URL=postgresql://$USER@127.0.0.1:5432/mini_store_test npm run test
 
 Komanda yalnız `TEST_DATABASE_URL` ilə göstərilmiş, adı `_test` ilə bitən lokal bazada işləyir. `backend/.env` və gündəlik `mini_store` bazası testlərdə istifadə olunmur.
 
+## Laravel məhsul oxuma API-si
+
+`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Hazırda yalnız `GET /api/health`, `GET /api/products` və `GET /api/products/{id}` işləyir. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
+
+```sh
+cd backend-laravel
+composer install
+cp .env.example .env
+php artisan key:generate
+createdb mini_store_laravel_test
+DB_USERNAME="$USER" php artisan migrate --force
+DB_USERNAME="$USER" php artisan serve --host=127.0.0.1 --port=8001
+```
+
+Bu kompüterdə Composer və Artisan üçün PHP 8.5 seçmək məqsədilə əvvəl `export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"` işlətmək lazımdır. PostgreSQL istifadəçi adı və ya şifrəsi fərqlidirsə, `backend-laravel/.env` faylında `DB_USERNAME` və `DB_PASSWORD` təyin edilir. Test: `DB_USERNAME="$USER" php artisan test`; kod üslubu: `php vendor/bin/pint --test`. Eyni test bazasında Express/Laravel cavab müqayisəsi repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare.mjs` ilə aparılır.
+
+Laravel modeli Prisma-nın `Product` cədvəlini və `imageUrl`, `createdAt`, `updatedAt` sütun adlarını olduğu kimi istifadə edir. Laravel-in adi `products`, `image_url`, `created_at`, `updated_at` adları burada tətbiq edilmir. Qiymət `DECIMAL(12,2)` olaraq qalır və API-də iki onluqlu string-dir; tarix sütunları PostgreSQL `TIMESTAMP(3)` tipindədir.
+
 ## Hələ əlavə etmədiklərim
 
 Bu versiyada Docker ilə işə salma və şəkil faylı yükləmə yoxdur. Məhsul şəkli link kimi əlavə olunur.
