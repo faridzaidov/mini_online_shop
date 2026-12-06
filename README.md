@@ -86,7 +86,7 @@ Komanda yalnız `TEST_DATABASE_URL` ilə göstərilmiş, adı `_test` ilə bitə
 
 ## Laravel məhsul oxuma API-si
 
-`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Hazırda yalnız `GET /api/health`, `GET /api/products` və `GET /api/products/{id}` işləyir. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
+`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Məhsul oxuma API-si, sağlamlıq yoxlaması, qeydiyyat və giriş işləyir. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
 
 ```sh
 cd backend-laravel
@@ -99,6 +99,8 @@ DB_USERNAME="$USER" php artisan serve --host=127.0.0.1 --port=8001
 ```
 
 Bu kompüterdə Composer və Artisan üçün PHP 8.5 seçmək məqsədilə əvvəl `export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"` işlətmək lazımdır. PostgreSQL istifadəçi adı və ya şifrəsi fərqlidirsə, `backend-laravel/.env` faylında `DB_USERNAME` və `DB_PASSWORD` təyin edilir. Test: `DB_USERNAME="$USER" php artisan test`; kod üslubu: `php vendor/bin/pint --test`. Eyni test bazasında Express/Laravel cavab müqayisəsi repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare.mjs` ilə aparılır.
+
+Auth API üçün PHP `ext-scrypt` extension-ı tələb olunur (`pecl install scrypt`). `backend-laravel/.env` faylında Express ilə **eyni**, ən azı 32 baytlıq `JWT_SECRET` təyin edilməlidir. Qeydiyyat hələ Express-in oxuya bildiyi `scrypt-v1` hash formatında yazır; Laravel burada `POST /api/auth/register` və `POST /api/auth/login` route-larını dəstəkləyir. Auth uyğunluq sınağı repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare-auth.mjs` ilə aparılır. `api.auth` və `api.admin` middleware-ləri hələ başqa Laravel route-una bağlanmayıb.
 
 Laravel modeli Prisma-nın `Product` cədvəlini və `imageUrl`, `createdAt`, `updatedAt` sütun adlarını olduğu kimi istifadə edir. Laravel-in adi `products`, `image_url`, `created_at`, `updated_at` adları burada tətbiq edilmir. Qiymət `DECIMAL(12,2)` olaraq qalır və API-də iki onluqlu string-dir; tarix sütunları PostgreSQL `TIMESTAMP(3)` tipindədir.
 
