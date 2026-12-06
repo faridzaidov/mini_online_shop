@@ -84,9 +84,9 @@ TEST_DATABASE_URL=postgresql://$USER@127.0.0.1:5432/mini_store_test npm run test
 
 Komanda yalnız `TEST_DATABASE_URL` ilə göstərilmiş, adı `_test` ilə bitən lokal bazada işləyir. `backend/.env` və gündəlik `mini_store` bazası testlərdə istifadə olunmur.
 
-## Laravel məhsul oxuma API-si
+## Laravel API-si
 
-`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Sağlamlıq, auth və məhsul API-ləri işləyir; məhsul yaratma, yeniləmə və silmə üçün ADMIN rolu tələb olunur. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
+`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Sağlamlıq, auth və məhsul API-ləri, həmçinin stok azaldan `POST /api/orders` işləyir; məhsul yaratma, yeniləmə və silmə üçün ADMIN rolu tələb olunur. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
 
 ```sh
 cd backend-laravel
@@ -103,6 +103,8 @@ Bu kompüterdə Composer və Artisan üçün PHP 8.5 seçmək məqsədilə əvv�
 Auth API üçün PHP `ext-scrypt` extension-ı tələb olunur (`pecl install scrypt`). `backend-laravel/.env` faylında Express ilə **eyni**, ən azı 32 baytlıq `JWT_SECRET` təyin edilməlidir. Qeydiyyat hələ Express-in oxuya bildiyi `scrypt-v1` hash formatında yazır; Laravel burada `POST /api/auth/register` və `POST /api/auth/login` route-larını dəstəkləyir. Auth uyğunluq sınağı repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare-auth.mjs` ilə aparılır. `api.auth` və `api.admin` middleware-ləri məhsul yazma route-larını qoruyur.
 
 Laravel modeli Prisma-nın `Product` cədvəlini və `imageUrl`, `createdAt`, `updatedAt` sütun adlarını olduğu kimi istifadə edir. Laravel-in adi `products`, `image_url`, `created_at`, `updated_at` adları burada tətbiq edilmir. Qiymət `DECIMAL(12,2)` olaraq qalır və API-də iki onluqlu string-dir; tarix sütunları PostgreSQL `TIMESTAMP(3)` tipindədir.
+
+Sifariş yaratma və stok sınağı: repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/parallel-orders.mjs`. Sınaq iki paralel HTTP sorğusunu və Express/Laravel cavablarını yoxlayır. Laravel-də sifariş tarixçəsi və status yeniləmə route-ları hələ köçürülməyib.
 
 ## Hələ əlavə etmədiklərim
 
