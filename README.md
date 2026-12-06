@@ -86,7 +86,7 @@ Komanda yalnız `TEST_DATABASE_URL` ilə göstərilmiş, adı `_test` ilə bitə
 
 ## Laravel API-si
 
-`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Sağlamlıq, auth və məhsul API-ləri, həmçinin `POST /api/orders`, `GET /api/orders/my` və admin üçün `GET /api/orders` işləyir; məhsul yaratma, yeniləmə və silmə üçün ADMIN rolu tələb olunur. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
+`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Sağlamlıq, auth və məhsul API-ləri, həmçinin sifariş yaratma və oxuma route-ları işləyir. `GET /api/orders` və `PATCH /api/orders/{id}/status` ADMIN rolu tələb edir; status ləğvə keçəndə stok bərpa olunur. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
 
 ```sh
 cd backend-laravel
@@ -104,7 +104,7 @@ Auth API üçün PHP `ext-scrypt` extension-ı tələb olunur (`pecl install scr
 
 Laravel modeli Prisma-nın `Product` cədvəlini və `imageUrl`, `createdAt`, `updatedAt` sütun adlarını olduğu kimi istifadə edir. Laravel-in adi `products`, `image_url`, `created_at`, `updated_at` adları burada tətbiq edilmir. Qiymət `DECIMAL(12,2)` olaraq qalır və API-də iki onluqlu string-dir; tarix sütunları PostgreSQL `TIMESTAMP(3)` tipindədir.
 
-Sifariş yaratma və stok sınağı: repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/parallel-orders.mjs`. Sifariş siyahılarının Express ilə müqayisəsi üçün eyni əmrdə skript adını `compare-order-lists.mjs` seçin. Laravel-də status yeniləmə route-u hələ köçürülməyib.
+Sifariş yaratma və stok sınağı: repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/parallel-orders.mjs`. Sifariş siyahısı və status dəyişməsini Express ilə müqayisə etmək üçün eyni əmrdə skript adını müvafiq olaraq `compare-order-lists.mjs` və ya `compare-order-status.mjs` seçin.
 
 ## Hələ əlavə etmədiklərim
 

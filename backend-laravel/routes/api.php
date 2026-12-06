@@ -19,3 +19,4 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/orders', [OrderController::class, 'store'])->middleware('api.auth');
 Route::get('/orders/my', [OrderController::class, 'mine'])->middleware('api.auth');
 Route::get('/orders', [AdminOrderController::class, 'index'])->middleware(['api.auth', 'api.admin']);
+Route::patch('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->middleware(['api.auth', 'api.admin']);
