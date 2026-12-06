@@ -72,9 +72,21 @@ Render-də build komandası `npm ci --include=dev && npm run db:migrate -w backe
 
 Admin API-ləri `ADMIN` rolu və `Authorization: Bearer <token>` istəyir. Kataloq API-sində `q`, `category`, `minPrice`, `maxPrice`, `page`, `pageSize`, `sortBy` və `sortOrder` parametrləri var. API-ni yerli [Swagger UI](http://127.0.0.1:3000/api/docs) ilə yoxlaya bilirəm. OpenAPI faylı [backend/openapi.yaml](backend/openapi.yaml)-dır.
 
+## API integration testləri
+
+Ayrıca lokal PostgreSQL bazası yaradıb ona miqrasiyaları tətbiq edirəm:
+
+```sh
+createdb mini_store_test
+DATABASE_URL=postgresql://$USER@127.0.0.1:5432/mini_store_test npm run db:migrate -w backend
+TEST_DATABASE_URL=postgresql://$USER@127.0.0.1:5432/mini_store_test npm run test:integration -w backend
+```
+
+Komanda yalnız `TEST_DATABASE_URL` ilə göstərilmiş, adı `_test` ilə bitən lokal bazada işləyir. `backend/.env` və gündəlik `mini_store` bazası testlərdə istifadə olunmur.
+
 ## Hələ əlavə etmədiklərim
 
-Bu versiyada avtomatik testlər, Docker ilə işə salma və şəkil faylı yükləmə yoxdur. Məhsul şəkli link kimi əlavə olunur.
+Bu versiyada Docker ilə işə salma və şəkil faylı yükləmə yoxdur. Məhsul şəkli link kimi əlavə olunur.
 
 ## Yoxlama komandaları
 
