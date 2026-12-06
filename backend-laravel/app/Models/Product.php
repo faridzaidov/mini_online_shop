@@ -16,6 +16,8 @@ class Product extends Model
 
     public const UPDATED_AT = 'updatedAt';
 
+    protected $fillable = ['name', 'description', 'price', 'stock', 'category', 'imageUrl'];
+
     protected function casts(): array
     {
         return ['price' => 'decimal:2', 'createdAt' => 'datetime', 'updatedAt' => 'datetime'];
