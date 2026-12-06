@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
@@ -16,3 +17,5 @@ Route::middleware(['api.auth', 'api.admin'])->group(function (): void {
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/orders', [OrderController::class, 'store'])->middleware('api.auth');
+Route::get('/orders/my', [OrderController::class, 'mine'])->middleware('api.auth');
+Route::get('/orders', [AdminOrderController::class, 'index'])->middleware(['api.auth', 'api.admin']);
