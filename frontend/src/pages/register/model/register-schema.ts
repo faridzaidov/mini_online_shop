@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { emailField, passwordField } from '../../../shared/auth/auth-fields';
+import {
+  emailField,
+  registrationPasswordField,
+} from '../../../shared/auth/auth-fields';
 
 export const registerSchema = z
   .object({
@@ -8,7 +11,7 @@ export const registerSchema = z
       return name !== '' && [...name].length <= 100 && !name.includes('\0');
     }, 'Ad 1–100 simvol olmalıdır.'),
     email: emailField,
-    password: passwordField,
+    password: registrationPasswordField,
     confirmPassword: z.string(),
   })
   .refine((value) => value.password === value.confirmPassword, {

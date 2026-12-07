@@ -24,8 +24,11 @@ class RegisterRequest extends FormRequest
             abort(response()->json(['message' => 'Düzgün email ünvanı daxil edin.'], 400));
         }
 
-        $password = AuthFields::password($this->input('password'));
-        if ($password === null) {
+        $password = $this->input('password');
+        if (is_string($password) && preg_match('/\s/u', $password)) {
+            abort(response()->json(['message' => 'Şifrədə boşluq ola bilməz'], 400));
+        }
+        if (AuthFields::password($password) === null) {
             abort(response()->json(['message' => 'Şifrə 8–128 simvol olmalıdır.'], 400));
         }
 

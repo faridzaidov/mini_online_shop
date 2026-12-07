@@ -22,3 +22,8 @@ export const passwordField = z.string().refine((value) => {
     length >= 8 && length <= 128 && value.trim() !== '' && !value.includes('\0')
   );
 }, 'Şifrə 8–128 simvol olmalıdır.');
+
+export const registrationPasswordField = passwordField.refine(
+  (value) => !/\s/u.test(value),
+  'Şifrədə boşluq ola bilməz',
+);

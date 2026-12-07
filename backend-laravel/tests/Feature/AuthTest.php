@@ -61,6 +61,24 @@ class AuthTest extends TestCase
         ])->assertStatus(400)->assertExactJson(['message' => 'Ad 1–100 simvol olmalıdır.']);
     }
 
+    public function test_registration_rejects_whitespace_without_trimming_password(): void
+    {
+        foreach ([
+            " Leading123!", "Middle 123!", "Trailing123! ",
+            "Tab\tPass123!", "Line\nPass123!",
+        ] as $password) {
+            $this->postJson('/api/auth/register', [
+                'name' => 'Whitespace', 'email' => 'space-'.bin2hex(random_bytes(5)).'@example.com',
+                'password' => $password,
+            ])->assertStatus(400)->assertExactJson(['message' => 'Şifrədə boşluq ola bilməz']);
+        }
+
+        $this->postJson('/api/auth/register', [
+            'name' => 'No whitespace', 'email' => 'plain-'.bin2hex(random_bytes(5)).'@example.com',
+            'password' => 'NoSpaces123!',
+        ])->assertCreated();
+    }
+
     public function test_login_and_token_claims(): void
     {
         $user = $this->register();
