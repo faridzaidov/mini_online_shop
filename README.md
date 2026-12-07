@@ -86,19 +86,49 @@ Komanda yalnız `TEST_DATABASE_URL` ilə göstərilmiş, adı `_test` ilə bitə
 
 ## Laravel API-si
 
-`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Sağlamlıq, auth və məhsul API-ləri, həmçinin sifariş yaratma və oxuma route-ları işləyir. `GET /api/orders` və `PATCH /api/orders/{id}/status` ADMIN rolu tələb edir; status ləğvə keçəndə stok bərpa olunur. Lokal PostgreSQL test bazası və Express-dən fərqli portla başlatmaq üçün:
+`backend-laravel/` Laravel 13 və PHP 8.3–8.5 üçündür. Sağlamlıq, auth və məhsul API-ləri, həmçinin sifariş yaratma və oxuma route-ları işləyir. `GET /api/orders` və `PATCH /api/orders/{id}/status` ADMIN rolu tələb edir; status ləğvə keçəndə stok bərpa olunur.
+
+### Boş PostgreSQL bazası
+
+Əmrləri repo kökündən icra edin. Bu yol yeni, boş baza yaradır və Laravel-in ilkin migrasiyalarını adi qaydada işlədir:
 
 ```sh
+createdb mini_store_laravel
 cd backend-laravel
 composer install
 cp .env.example .env
 php artisan key:generate
-createdb mini_store_laravel_test
+```
+
+`backend-laravel/.env` daxilində `DB_DATABASE=mini_store_laravel`, `DB_USERNAME` və lazım olduqda `DB_PASSWORD` təyin edin. Sonra `backend-laravel/` qovluğunda:
+
+```sh
 DB_USERNAME="$USER" php artisan migrate --force
 DB_USERNAME="$USER" php artisan serve --host=127.0.0.1 --port=8001
 ```
 
-Bu kompüterdə Composer və Artisan üçün PHP 8.5 seçmək məqsədilə əvvəl `export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"` işlətmək lazımdır. PostgreSQL istifadəçi adı və ya şifrəsi fərqlidirsə, `backend-laravel/.env` faylında `DB_USERNAME` və `DB_PASSWORD` təyin edilir. Test: `DB_USERNAME="$USER" php artisan test`; kod üslubu: `php vendor/bin/pint --test`. Eyni test bazasında Express/Laravel cavab müqayisəsi repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare.mjs` ilə aparılır.
+### Mövcud Prisma bazasından keçid
+
+Bu yolu əvvəl backup və ayrıca lokal surətdə sınaqdan keçirin. Orijinal bazaya bağlanan `.env` və ya əmrlərlə baseline/migrasiya işlətməyin. Backup addımlarını repo kökündən, `SOURCE_DB`-ni yoxlanmış lokal mənbə adı və `COPY_DB`-ni ayrıca boş surət adı kimi təyin edərək icra edin:
+
+```sh
+pg_dump -Fc -f /private/tmp/mini_store_prisma.dump "$SOURCE_DB"
+createdb "$COPY_DB"
+pg_restore -d "$COPY_DB" --no-owner --no-privileges /private/tmp/mini_store_prisma.dump
+psql -d "$COPY_DB" -Atqc 'SELECT current_database()'
+```
+
+Sorğunun nəticəsinin `COPY_DB` olduğunu və cədvəl saylarının mənbəyə uyğun gəldiyini yoxlayın. Sonra `backend-laravel/` qovluğunda `.env`-də `DB_DATABASE`-i məhz surətə yönəldin və:
+
+```sh
+php artisan db:baseline-prisma
+php artisan migrate:status
+php artisan migrate --force
+```
+
+Baseline sxem fərqi taparsa, əmr dayanır; `migrate`-ə davam etməyin. Fərqi araşdırıb sxemi ayrıca surətdə uyğunlaşdırın, backup-ı saxlayın və baseline-ı yalnız surətdə yenidən yoxlayın. Baseline məlumat cədvəllərini və Prisma migrasiya tarixçəsini dəyişmir.
+
+Bu kompüterdə Composer və Artisan üçün PHP 8.5 seçmək məqsədilə repo kökündə `export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"` işlədin. Laravel testləri `backend-laravel/phpunit.xml` konfiqurasiyası ilə yalnız `mini_store_laravel_test` bazasına bağlanır. `backend-laravel/` qovluğunda test: `DB_USERNAME="$USER" php artisan test`; Pint: `./vendor/bin/pint --test`. Eyni test bazasında Express/Laravel cavab müqayisəsi repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare.mjs` ilə aparılır.
 
 Auth API üçün PHP `ext-scrypt` extension-ı tələb olunur (`pecl install scrypt`). `backend-laravel/.env` faylında Express ilə **eyni**, ən azı 32 baytlıq `JWT_SECRET` təyin edilməlidir. Qeydiyyat hələ Express-in oxuya bildiyi `scrypt-v1` hash formatında yazır; Laravel burada `POST /api/auth/register` və `POST /api/auth/login` route-larını dəstəkləyir. Auth uyğunluq sınağı repo kökündən `TEST_DATABASE_URL="postgresql://$USER@127.0.0.1:5432/mini_store_laravel_test" node --import tsx backend-laravel/tests/compare-auth.mjs` ilə aparılır. `api.auth` və `api.admin` middleware-ləri məhsul yazma route-larını qoruyur.
 
