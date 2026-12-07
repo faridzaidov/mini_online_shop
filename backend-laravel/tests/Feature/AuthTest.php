@@ -64,7 +64,7 @@ class AuthTest extends TestCase
     public function test_registration_rejects_whitespace_without_trimming_password(): void
     {
         foreach ([
-            " Leading123!", "Middle 123!", "Trailing123! ",
+            ' Leading123!', 'Middle 123!', 'Trailing123! ',
             "Tab\tPass123!", "Line\nPass123!",
         ] as $password) {
             $this->postJson('/api/auth/register', [
